@@ -421,15 +421,20 @@ input{font:inherit;color:inherit}
 .th-sec h6.er::after{content:' · elige una opción';font-weight:400;font-size:12px}
 .pm-g .gl .em{font-size:12px;font-weight:400;color:var(--err);margin-left:8px}
 .seat.add{padding:0;width:40px;min-width:40px}
-.qcol{flex:1;padding:16px;min-width:0}
-.qlist{display:flex;flex-direction:column;gap:6px;margin-top:12px;overflow:auto;min-height:0;padding-right:2px}
-.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141218;border-radius:12px;padding:8px 10px 8px 12px;font-size:14px;min-height:56px}
+.qcol{flex:1;padding:12px 8px;min-width:0;gap:6px;overflow:hidden}
+.qlist{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;scrollbar-width:thin}
+.qrow{flex:none;display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:12px;padding:4px 8px 4px 12px;font-size:14px;line-height:20px;min-height:56px}
 .qrow small{display:block;font-size:12px;color:var(--on-var);margin-top:2px}
 .pen{display:inline-flex;margin:-4px -6px -4px 0;padding:4px;border-radius:12px}
 .pen:hover{background:rgba(230,224,233,.12)}
 .qlab{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
 .qlab small b{font-weight:500;color:var(--on)}
-.qin{width:72px;height:44px;flex:none;border:1px solid var(--outline);border-radius:8px;background:#141218;text-align:center;font-size:16px;outline:0}
+.qst{display:flex;align-items:center;flex:none}
+.qb{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--on);cursor:pointer;padding:0;position:relative}
+.qb::before{content:'';position:absolute;inset:8px;border:1px solid var(--outline-var);border-radius:12px}
+.qb svg{position:relative}
+.qb:hover::before{background:rgba(230,224,233,.07)}
+.qin{width:48px;height:44px;flex:none;border:1px solid var(--outline);border-radius:8px;background:#0f0d13;color:var(--on);text-align:center;font-size:16px;font-weight:500;outline:0;padding:0}
 .qin:focus{border:2px solid var(--pri)}
 
 .ph-order{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:0 120px 30px}
@@ -838,7 +843,7 @@ function threeHTML(){
  const solo=th.mode==='seat';
  const top=solo
   ?`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me · Asiento ${th.seat}</b><small>${m.name} · Solo asiento ${th.seat} · S/ 25.90 · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div><span class="solo">Solo asiento ${th.seat}</span></div>`
-  :`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me × ${n}</b><small>${m.name} · ${th.mode==='pivot'?'Compartido · '+n+' '+(n===1?'comensal':'comensales'):n+' '+(n===1?'persona':'personas')} · S/ 25.90 c/u · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div>
+  :`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me × ${n}</b><small>${m.name} · ${th.mode==='seat'?n+' '+(n===1?'persona':'personas'):'Compartido · '+n+' '+(n===1?'comensal':'comensales')} · S/ 25.90 c/u · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div>
   <div class="seg" style="width:300px"><button data-act="th-mode" data-v="pivot" class="${th.mode==='pivot'?'on':''}">${th.mode==='pivot'?ic('check',18):''}Punto pivote</button><button data-act="th-mode" data-v="qty" class="${th.mode==='qty'?'on':''}">${th.mode==='qty'?ic('check',18):''}Por cantidad</button></div></div>`;
  let body;
  if(th.mode!=='qty'){
@@ -850,8 +855,8 @@ function threeHTML(){
   if(solo)body=`<div class="thb" style="flex-direction:column">${cols3}</div>`;
   else body=`<div class="thb" style="flex-direction:column"><div class="panel seatsp"><h3>Asientos</h3><div class="seats">${th.seats.map((s,i)=>`<button class="seatc ${i+1===k?'on':seatDone(s)?'dn':(thErr()?'er':'')}" data-act="th-seat" data-i="${i+1}">${i+1}</button>`).join('')}</div></div>${cols3}</div>`;
  }else{
-  const cols=[['e','1 · Entrada',ENT],['p','2 · Plato principal',PL],['b','3 · Bebida',BEB]];
-  body=`<div class="thb">${cols.map(([g,t,L])=>`<div class="panel qcol"><div class="ph"><h3 style="font-size:18px;align-self:center">${t}</h3><span class="chipc ${sumq(g)===n?'ok':(thErr()?'er':'')}" id="cnt-${g}">${sumq(g)} / ${n}</span></div><div class="qlist">${L.map(o=>`<div class="qrow">${(()=>{const qm=qmGet(g,o.n),sm=[o.x?'+ '+money(o.x):'',qm?qm.mods.map(m=>qm.n+'× '+m).join(' · '):''].filter(Boolean).join(' · ');return `<button class="qlab" data-act="th-mod" data-g="${g}" data-n="${o.n}"><span>${o.n}</span>${sm?`<small>${sm}</small>`:''}</button>`})()}<input class="qin" data-g="${g}" data-n="${o.n}" inputmode="numeric" autocomplete="off" value="${th.q[g][o.n]||0}"></div>`).join('')}</div></div>`).join('')}</div>`;
+  const cols=[['e','Entrada','bowl',ENT],['p','Plato principal','dining',PL],['b','Bebida','drink',BEB]];
+  body=`<div class="thb">${cols.map(([g,t,ico,L])=>`<div class="panel qcol"><div class="pch">${ic(ico,16)}<b>${t}</b><i></i><span class="chipc ${sumq(g)===n?'ok':(thErr()?'er':'')}" id="cnt-${g}">${sumq(g)} / ${n}</span></div><div class="qlist">${L.map(o=>{const qm=qmGet(g,o.n),sm=[o.x?'+ '+money(o.x):'',qm?qm.mods.map(m=>qm.n+'× '+m).join(' · '):''].filter(Boolean).join(' · ');return `<div class="qrow"><button class="qlab" data-act="th-mod" data-g="${g}" data-n="${o.n}"><span>${o.n}</span>${sm?`<small>${sm}</small>`:''}</button><div class="qst"><button class="qb" data-act="th-qd" data-d="-1" data-g="${g}" data-n="${o.n}" aria-label="Menos">${ic('remove',20)}</button><input class="qin" data-g="${g}" data-n="${o.n}" inputmode="numeric" autocomplete="off" value="${th.q[g][o.n]||0}"><button class="qb" data-act="th-qd" data-d="1" data-g="${g}" data-n="${o.n}" aria-label="Más">${ic('add',20)}</button></div></div>`}).join('')}</div></div>`).join('')}</div>`;
  }
  const foot=th.edit
   ?`<button class="tb" data-act="th-back" style="padding:10px 24px;margin-right:8px">Cerrar</button><button class="pill filled" id="thsave" data-act="th-save" style="height:56px;padding:0 28px;font-size:16px" ">Guardar cambios</button>`
@@ -1143,6 +1148,7 @@ stage.addEventListener('click',e=>{
    else addItem(o,x.si,{base:x.name,name:x.name,price,qty:x.qty,mods,custom});
    S.dlg=null;render();break}
   case 'th-back':S.screen='order';S.th=null;render();break;
+  case 'th-qd':{const th=S.th,g=d.g,nm=d.n,n=th.n,others=Object.entries(th.q[g]).filter(([k])=>k!==nm).reduce((x,[,y])=>x+y,0);th.q[g][nm]=Math.max(0,Math.min((th.q[g][nm]||0)+(+d.d),n-others));const inp=[...document.querySelectorAll('.qin')].find(i=>i.dataset.g===g&&i.dataset.n===nm);if(inp)inp.value=th.q[g][nm];updateQty();break}
   case 'th-mode':S.th.mode=d.v;render();break;
   case 'th-seat':S.th.sel=+d.i;render();break;
   case 'th-pick':{const sd=S.th.seats[S.th.sel-1];if(sd[d.g]!==d.v)sd.m[d.g]=[];sd[d.g]=d.v;render();break}
