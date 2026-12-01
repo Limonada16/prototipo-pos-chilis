@@ -156,10 +156,9 @@ input{font:inherit;color:inherit}
 .t-pk{background:var(--bg);color:var(--on);border-color:var(--outline)}
 .t-dim{opacity:.25}
 .t-mine.t-res{border-color:var(--on)}
-.t-sel{border:2px solid var(--pri)!important}
-.t-pick.t-sel{border-color:var(--pri-cont)!important}
+.t-sel{border:3px solid var(--pri)!important}
 .t-cur{border:2px solid var(--pri)!important}
-.badge{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;border:2px solid var(--surf)}
+.badge{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:10px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;border:2px solid var(--bg);box-sizing:border-box}
 .jc{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);height:16px;padding:0 6px;border-radius:8px;background:var(--pri);color:var(--on-pri);font-size:10px;font-weight:500;display:flex;align-items:center;gap:2px;line-height:1}
 .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .ph h3{font-weight:400;font-size:22px;line-height:28px}
@@ -616,7 +615,7 @@ function gridHTML(ctx,full){
   const {cls,dis}=tblClass(id,ctx);
   const sel=(ctx==='pick'&&S.pick.has(id))||(ctx==='dar'&&S.giveSel.has(id))||(ctx==='unir'&&S.joinSel.has(id));
   const jn=S.tables[id].join&&(ctx==='mine'||ctx==='all'||ctx==='dar');
-  return `<button class="${cls}" data-act="tbl" data-id="${id}" ${dis?'disabled':''}>${id}${sel?`<span class="badge">${ic('check',12)}</span>`:''}${jn?`<span class="jc">${ic('link',10)}${S.tables[id].join}</span>`:''}</button>`}).join('')}</div>`;
+  return `<button class="${cls}" data-act="tbl" data-id="${id}" ${dis?'disabled':''}>${id}${sel?`<span class="badge">${ic('check',14)}</span>`:''}${jn?`<span class="jc">${ic('link',10)}${S.tables[id].join}</span>`:''}</button>`}).join('')}</div>`;
 }
 const searchHTML=()=>`<div class="search"><span class="fl">Buscar mesa</span>${ic('search')}<input id="q" inputmode="numeric" placeholder="Número de mesa" autocomplete="off"></div>`;
 function tdesc(id){
