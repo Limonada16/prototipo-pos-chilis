@@ -632,17 +632,10 @@ function ritem(id,act,sub){
 
 function pickHTML(){
  const n=S.pick.size, e=S.emp;
- const order=[...S.pick];
  return `<div class="screen">
   <div class="topbar"><div class="title">Elige tus mesas</div><div class="sub">${e.full} · turno ${e.shift}</div><div class="grow"></div>
    <button class="pill filled" data-act="pick-start" ${n?'':'disabled'}>${n?ic('check',18):''}Empezar turno${n?' · '+n+(n===1?' mesa':' mesas'):''}</button></div>
-  <div class="mbody">
-   <div class="panel left">${gridHTML('pick')}</div>
-   <div class="panel right"><div class="ph"><div><h3>Mis mesas</h3><small>${n} ${n===1?'mesa':'mesas'}</small></div></div>
-    <div class="help">${n?'Toca una mesa para agregarla o quitarla.':'Toca las mesas que atenderás en tu turno.'}</div>
-    ${n?`<div class="rlist">${order.map(id=>ritem(id,'pick-remove','Disponible · 4 sillas')).join('')}</div>`
-      :`<div class="empty">${ic('groups',32)}<b>Aún no tienes mesas</b>Elige al menos una en la lista para empezar tu turno.</div>`}</div>
-  </div>
+  <div class="mbody"><div class="panel left full">${gridHTML('pick',true)}</div>
  </div>`;
 }
 
