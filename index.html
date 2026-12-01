@@ -396,11 +396,27 @@ input{font:inherit;color:inherit}
 .photo .ph-x{position:absolute;top:16px;right:16px;width:52px;height:40px;border-radius:20px;background:#d4c9ea;color:#2a2238;display:grid;place-items:center}
 .photo .ph-n{position:absolute;left:32px;bottom:28px;font-size:36px;line-height:44px;color:#fff}
 .photo .ph-e{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;color:var(--on-var);font-size:14px;background:var(--surf)}
-.seatc{width:40px;height:40px;border:1px solid var(--outline);border-radius:20px;display:grid;place-items:center;font-size:14px}
+.seatc{width:40px;height:40px;flex:none;margin:4px 6px;border:1px solid var(--outline-var);border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on-var)}
 .seatc.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri);border-radius:12px}
 .seatc.dn{background:#e6e0e9;color:#322f35;border-color:#e6e0e9;border-radius:12px}
 .seatc.er{border-color:var(--err);color:var(--err)}
 .chipc.er{border-color:var(--err);color:var(--err)}
+.seatsp{flex:none;flex-direction:row;align-items:center;gap:16px;padding:12px}
+.seatsp h3{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px;padding-right:12px;flex:none}
+.seatsp .seats{flex:1;min-width:0;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.pcols{flex:1;display:flex;gap:12px;min-height:0}
+.pcol{flex:1;min-width:0;padding:12px 8px;gap:6px;overflow:auto;scrollbar-width:thin}
+.pch{display:flex;align-items:center;gap:8px;padding:0 4px 8px}
+.pch b{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px}
+.pch i{flex:1}
+.pch .chipc{padding:0 16px;font-weight:500;border-color:var(--outline-var);color:var(--on)}
+.pch .chipc.ok{border-color:var(--pri);color:var(--pri)}
+.pch .chipc.er{border-color:var(--err);color:var(--err)}
+.pco{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.fc{min-height:32px;max-width:100%;padding:6px 14px;line-height:20px;white-space:normal;text-align:left;border:1px solid var(--outline-var);border-radius:8px;font-size:14px;font-weight:500;color:var(--on-var);display:inline-flex;align-items:center;gap:6px}
+.fc:hover{background:rgba(230,224,233,.07)}
+.fc.on{background:var(--sec-cont);border-color:var(--sec-cont);color:var(--on)}
+.fc .pen{margin:-4px -8px -4px 0}
 .th-sec h6.er,.pm-g .gl.er{color:var(--err)}
 .th-sec h6.er::after{content:' · elige una opción';font-weight:400;font-size:12px}
 .pm-g .gl .em{font-size:12px;font-weight:400;color:var(--err);margin-left:8px}
@@ -434,6 +450,9 @@ const P={
  back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
  person:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 8c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm6 4H6v-.99c.2-.72 3.3-2.01 6-2.01s5.8 1.29 6 2v1z",
  radio:"M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z",
+ bowl:"M3 12h18c0 4.97-4.03 9-9 9s-9-4.03-9-9zM8 3h1.5v5H8zM11.25 3h1.5v5h-1.5zM14.5 3H16v5h-1.5z",
+ dining:"M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z",
+ drink:"M3 2l2.01 18.23C5.13 21.23 5.97 22 7 22h10c1.03 0 1.87-.77 1.99-1.77L21 2H3zm2.67 2h12.66l-.44 4H6.11l-.44-4z",
  check:"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
  close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
  search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
@@ -828,10 +847,11 @@ function threeHTML(){
   const grp=(g,t,L)=>`<div class="th-sec"><h6 class="${thErr()&&!sd[g]?'er':''}">${t}</h6><div class="ocs" style="gap:8px">${L.map(o=>{const on=sd[g]===o.n,mm=on?sd.m[g]:[];return `<button class="oc ${on?'t':''}" data-act="th-pick" data-g="${g}" data-v="${o.n}">${on?ic('check',18):''}${o.n}${o.x?` · + ${money(o.x)}`:''}${mm.length?` · ${mm.join(' · ')}`:''}${on?`<span class="pen" data-act="th-mod" data-g="${g}" role="button" aria-label="Modificadores">${ic('edit',18)}</span>`:''}</button>`}).join('')}</div></div>`;
   if(solo)body=`<div class="thb"><div class="panel" style="flex:1;padding:20px 12px 8px;min-width:0;overflow:auto"><div class="ph" style="padding:0 12px 0 12px;margin-bottom:12px"><h3 style="font-size:18px;align-self:center">Asiento ${th.seat}</h3><span class="chipc ${chosen===3?'ok':''}">${chosen} de 3 elegidos</span></div>
    ${grp('e','Entrada',ENT)}${grp('p','Plato principal',PL)}${grp('b','Bebida',BEB)}</div></div>`;
-  else body=`<div class="thb" style="flex-direction:column"><div class="panel" style="flex:none;flex-direction:row;align-items:center;gap:16px;padding:12px 16px 12px 16px"><div class="ph" style="align-items:center;gap:12px"><h3 style="font-size:18px;align-self:center">Asientos</h3><span class="chipc">${done} / ${n} con pedido</span></div>
-   <div class="seats" style="gap:16px;flex-wrap:nowrap">${th.seats.map((s,i)=>`<button class="seatc ${i+1===k?'on':seatDone(s)?'dn':(thErr()?'er':'')}" data-act="th-seat" data-i="${i+1}">${i+1}</button>`).join('')}</div></div>
-   <div class="panel" style="flex:1;padding:20px 12px 8px;min-width:0;overflow:auto"><div class="ph" style="padding:0 12px 0 12px;margin-bottom:12px"><h3 style="font-size:18px;align-self:center">Asiento ${k}</h3><span class="chipc ${chosen===3?'ok':''}">${chosen} de 3 elegidos</span></div>
-   ${grp('e','Entrada',ENT)}${grp('p','Plato principal',PL)}${grp('b','Bebida',BEB)}</div></div>`;
+  else{
+   const pcol=(g,t,ico,Ls)=>`<div class="panel pcol"><div class="pch">${ic(ico,16)}<b>${t}</b><i></i><span class="chipc ${sd[g]?'ok':(thErr()?'er':'')}">${sd[g]?1:0} / 1</span></div><div class="pco">${Ls.map(o=>{const on=sd[g]===o.n,mm=on?sd.m[g]:[];return `<button class="fc ${on?'on':''}" data-act="th-pick" data-g="${g}" data-v="${o.n}">${on?ic('check',18):''}${o.n}${o.x?` · + ${money(o.x)}`:''}${mm.length?` · ${mm.join(' · ')}`:''}${on?`<span class="pen" data-act="th-mod" data-g="${g}" role="button" aria-label="Modificadores">${ic('edit',18)}</span>`:''}</button>`}).join('')}</div></div>`;
+   body=`<div class="thb" style="flex-direction:column"><div class="panel seatsp"><h3>Asientos</h3><div class="seats">${th.seats.map((s,i)=>`<button class="seatc ${i+1===k?'on':seatDone(s)?'dn':(thErr()?'er':'')}" data-act="th-seat" data-i="${i+1}">${i+1}</button>`).join('')}</div></div>
+   <div class="pcols">${pcol('e','Entrada','bowl',ENT)}${pcol('p','Plato principal','dining',PL)}${pcol('b','Bebida','drink',BEB)}</div></div>`;
+  }
  }else{
   const cols=[['e','1 · Entrada',ENT],['p','2 · Plato principal',PL],['b','3 · Bebida',BEB]];
   body=`<div class="thb">${cols.map(([g,t,L])=>`<div class="panel qcol"><div class="ph"><h3 style="font-size:18px;align-self:center">${t}</h3><span class="chipc ${sumq(g)===n?'ok':(thErr()?'er':'')}" id="cnt-${g}">${sumq(g)} / ${n}</span></div><div class="qlist">${L.map(o=>`<div class="qrow">${(()=>{const qm=qmGet(g,o.n),sm=[o.x?'+ '+money(o.x):'',qm?qm.mods.map(m=>qm.n+'× '+m).join(' · '):''].filter(Boolean).join(' · ');return `<button class="qlab" data-act="th-mod" data-g="${g}" data-n="${o.n}"><span>${o.n}</span>${sm?`<small>${sm}</small>`:''}</button>`})()}<input class="qin" data-g="${g}" data-n="${o.n}" inputmode="numeric" autocomplete="off" value="${th.q[g][o.n]||0}"></div>`).join('')}</div></div>`).join('')}</div>`;
