@@ -259,6 +259,8 @@ input{font:inherit;color:inherit}
 .prod:hover{filter:brightness(1.15)}
 .prod:active{transform:scale(.97)}
 .prod.has{border:1.5px solid var(--pri)}
+.prod.out{border:1px dashed var(--outline-var);background:var(--bg);color:#6b666f;cursor:default}
+.prod.out:hover{filter:none}.prod.out:active{transform:none}
 .cnt{position:absolute;top:8px;right:8px;min-width:18px;height:18px;border-radius:9px;background:#f9b8b4;color:#601410;font-size:11px;font-weight:500;display:grid;place-items:center;padding:0 5px}
 .tk{width:280px;flex:none;background:var(--surf);border-radius:16px;padding:12px;display:flex;flex-direction:column;min-height:0}
 .tk .th{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px;font-size:16px;font-weight:500}
@@ -700,6 +702,8 @@ M.forEach(([c,L])=>{CATP[c]=L.map(([n,p,x])=>{
 /* Ribeye 2.0: término + 2 guarniciones (variante «Varias guarniciones») y foto de producto */
 Object.assign(PROD['Ribeye 2.0'],{def:{term:'Medium',side1:'Puré de papas'},lab:'Agregar producto',sub:'incluye 2 guarniciones',img:'ribeye.jpg'});
 const CATS=M.map(x=>x[0]);
+/* productos agotados: card punteada y atenuada; al tocarla (o mantenerla presionada) no pasa nada */
+const SOLD=new Set(['Big Smasher Burger','Margarita Grilled Chicken']);
 const ENT=[{n:'Chips con Hot Sauce',x:0},{n:'Bowl Salad',x:0}];
 const PL=[{n:'Boneless Bowl',x:0},{n:'Grilled Chicken Salad',x:0},{n:'Texas Tacos',x:3},{n:'Mix Chicken Crispers',x:0},{n:'Media Libra Burger',x:7},{n:'Big Crispy Chicken Sandwich',x:7},{n:'Chicken Basil Pasta',x:7}];
 const BEB=[{n:'Coca-Cola Sin Azúcar 500 ml',x:0},{n:'Inca Kola Sabor Original 500 ml',x:0},{n:'Sprite 500 ml',x:0},{n:'Fanta 500 ml',x:0},{n:'Inca Kola Sin Azúcar 500 ml',x:0},{n:'Coca-Cola Sabor Original 500 ml',x:0},{n:'Agua San Luis Con Gas 625 ml',x:0}];
@@ -752,7 +756,7 @@ function orderHTML(){
  const m=S.order,o=ord();
  const seatsB=o.seats.map((s,i)=>`<button class="seat ${i===o.cur?'on':''}" data-act="seat" data-i="${i}" style="${i===0?'padding:0 16px':''}">${seatItems(s)?'• ':''}${i===0?'Comp.':i}</button>`).join('')+`<button class="seat add" data-act="seat-add" aria-label="Agregar asiento">${ic('add',20)}</button>`;
  const names=CATP[o.cat]||[];
- const prods=names.length?names.map(n=>{const c=prodCount(o,n);return `<button class="prod ${c?'has':''}" data-act="prod" data-n="${n}">${c?`<span class="cnt">${c}</span>`:''}<span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`}).join(''):`<div class="help" style="grid-column:1/5">Esta categoría no tiene productos en el prototipo.</div>`;
+ const prods=names.length?names.map(n=>{const c=prodCount(o,n);if(SOLD.has(n))return `<button class="prod out" data-act="sold" data-n="${n}" aria-disabled="true"><span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`;return `<button class="prod ${c?'has':''}" data-act="prod" data-n="${n}">${c?`<span class="cnt">${c}</span>`:''}<span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`}).join(''):`<div class="help" style="grid-column:1/5">Esta categoría no tiene productos en el prototipo.</div>`;
  return `<div class="screen">
   <div class="topbar" style="height:65px;border-bottom:0;padding:8px 16px"><button class="bk" data-act="order-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${m.name}</b><small>${m.pers} ${m.pers===1?'comensal':'comensales'}</small></div><div class="grow"></div></div>
   <div class="ord" style="padding-top:0">
@@ -978,7 +982,7 @@ function startMapNow(quiet){ // sin login: entra directo al mapa con las mesas a
 /* mantener presionada una card 1 s abre la foto del producto; un toque corto sigue su flujo normal */
 let lpT=null,lpFired=false,lpXY=null;
 const lpCancel=()=>{clearTimeout(lpT);lpT=null};
-stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.prod');if(!c||S.dlg)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpT=null;lpFired=true;S.dlg={t:'photo',name:c.dataset.n};render()},1000)});
+stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.prod');if(!c||c.classList.contains('out')||S.dlg)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpT=null;lpFired=true;S.dlg={t:'photo',name:c.dataset.n};render()},1000)});
 stage.addEventListener('pointerup',lpCancel);stage.addEventListener('pointercancel',lpCancel);stage.addEventListener('pointerleave',lpCancel);
 stage.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)lpCancel()});
 /* deslizar una línea del ticket hacia la izquierda: Quitar (por enviar) / Anular (enviada) */
@@ -1078,6 +1082,7 @@ stage.addEventListener('click',e=>{
    S.undo=()=>{if(o.seats.length===n+1&&!o.seats[n].items.length){o.seats.pop();m.pers--;bumpPers(m.name,-1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
    render();break}
   case 'cat':ord().cat=d.c;render();break;
+  case 'sold':break;
   case 'prod':{
    const n=d.n,p=PROD[n],o=ord();
    if(p.three){openThree();break}
