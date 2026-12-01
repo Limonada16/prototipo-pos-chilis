@@ -388,6 +388,12 @@ input{font:inherit;color:inherit}
 .seatc{width:40px;height:40px;border:1px solid var(--outline);border-radius:20px;display:grid;place-items:center;font-size:14px}
 .seatc.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri);border-radius:12px}
 .seatc.dn{background:#e6e0e9;color:#322f35;border-color:#e6e0e9;border-radius:12px}
+.seatc.er{border-color:var(--err);color:var(--err)}
+.chipc.er{border-color:var(--err);color:var(--err)}
+.th-sec h6.er,.pm-g .gl.er{color:var(--err)}
+.th-sec h6.er::after{content:' · elige una opción';font-weight:400;font-size:12px}
+.pm-g .gl .em{font-size:12px;font-weight:400;color:var(--err);margin-left:8px}
+.seat.add{padding:0;width:40px;min-width:40px}
 .qcol{flex:1;padding:16px;min-width:0}
 .qlist{display:flex;flex-direction:column;gap:6px;margin-top:12px;overflow:auto;min-height:0;padding-right:2px}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141218;border-radius:12px;padding:8px 10px 8px 12px;font-size:14px;min-height:56px}
@@ -704,6 +710,9 @@ const pmPrice=d=>d.price+Object.values(d.sw||{}).reduce((a,n)=>a+swX(n),0);
 const money=n=>'S/ '+Number(n).toFixed(2);
 function newOrder(n){return {seats:Array.from({length:n+1},()=>({items:[]})),cur:Math.min(1,n),cat:'Promos'}}
 function ord(){const m=S.order;let o=S.orders[m.name];if(!o||o.seats.length!==m.pers+1)o=S.orders[m.name]=newOrder(m.pers);return o}
+/* mantiene el nº de comensales de la mesa/cuenta al agregar o deshacer un asiento */
+function bumpPers(name,dl){const v=S.virtuals.find(x=>x.name===name);if(v){v.pers+=dl;return}
+ const mt=/^Mesa (\S+)$/.exec(name);if(mt&&S.tables[mt[1]])S.tables[mt[1]].pers=(S.tables[mt[1]].pers||4)+dl}
 function openOrder(name,pers){S.swp=null;S.order={name,pers};ord();S.screen='order';S.snack=null;S.dlg=null;S.sel=null;render()}
 const seatName=i=>i===0?'Compartido':'Asiento '+i;
 const itemTotal=it=>it.void?0:(it.total!=null?it.total:it.price*it.qty);
@@ -741,7 +750,7 @@ function ticketHTML(o){
 }
 function orderHTML(){
  const m=S.order,o=ord();
- const seatsB=o.seats.map((s,i)=>`<button class="seat ${i===o.cur?'on':''}" data-act="seat" data-i="${i}" style="${i===0?'padding:0 16px':''}">${seatItems(s)?'• ':''}${i===0?'Comp.':i}</button>`).join('');
+ const seatsB=o.seats.map((s,i)=>`<button class="seat ${i===o.cur?'on':''}" data-act="seat" data-i="${i}" style="${i===0?'padding:0 16px':''}">${seatItems(s)?'• ':''}${i===0?'Comp.':i}</button>`).join('')+`<button class="seat add" data-act="seat-add" aria-label="Agregar asiento">${ic('add',20)}</button>`;
  const names=CATP[o.cat]||[];
  const prods=names.length?names.map(n=>{const c=prodCount(o,n);return `<button class="prod ${c?'has':''}" data-act="prod" data-n="${n}">${c?`<span class="cnt">${c}</span>`:''}<span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`}).join(''):`<div class="help" style="grid-column:1/5">Esta categoría no tiene productos en el prototipo.</div>`;
  return `<div class="screen">
@@ -766,6 +775,8 @@ const thDone=()=>S.th.mode!=='qty'?S.th.seats.every(seatDone):['e','p','b'].ever
 /* en edición, Guardar cambios solo se habilita si algo cambió */
 const thCore=th=>JSON.stringify([th.mode,th.seats,th.q,th.qm]);
 const thCanSave=()=>thDone()&&(!S.th.edit||thCore(S.th)!==S.th.edit.orig);
+/* error: tras tocar Guardar con elección incompleta, se marca en rojo lo que falta */
+const thErr=()=>!!S.th.err&&!thDone();
 const thBlank=n=>Array.from({length:n},()=>({e:null,p:null,b:null,m:{e:[],p:[],b:[]}}));
 /* Comp. → para todos (≤ 6 punto pivote, > 6 por cantidad); asiento → solo ese asiento */
 function openThree(){
@@ -800,25 +811,25 @@ function threeHTML(){
  if(th.mode!=='qty'){
   const k=th.sel,sd=th.seats[k-1],done=th.seats.filter(seatDone).length;
   const chosen=[sd.e,sd.p,sd.b].filter(Boolean).length;
-  const grp=(g,t,L)=>`<div class="th-sec"><h6>${t}</h6><div class="ocs" style="gap:8px">${L.map(o=>{const on=sd[g]===o.n,mm=on?sd.m[g]:[];return `<button class="oc ${on?'t':''}" data-act="th-pick" data-g="${g}" data-v="${o.n}">${on?ic('check',18):''}${o.n}${o.x?` · + ${money(o.x)}`:''}${mm.length?` · ${mm.join(' · ')}`:''}${on?`<span class="pen" data-act="th-mod" data-g="${g}" role="button" aria-label="Modificadores">${ic('edit',18)}</span>`:''}</button>`}).join('')}</div></div>`;
+  const grp=(g,t,L)=>`<div class="th-sec"><h6 class="${thErr()&&!sd[g]?'er':''}">${t}</h6><div class="ocs" style="gap:8px">${L.map(o=>{const on=sd[g]===o.n,mm=on?sd.m[g]:[];return `<button class="oc ${on?'t':''}" data-act="th-pick" data-g="${g}" data-v="${o.n}">${on?ic('check',18):''}${o.n}${o.x?` · + ${money(o.x)}`:''}${mm.length?` · ${mm.join(' · ')}`:''}${on?`<span class="pen" data-act="th-mod" data-g="${g}" role="button" aria-label="Modificadores">${ic('edit',18)}</span>`:''}</button>`}).join('')}</div></div>`;
   if(solo)body=`<div class="thb"><div class="panel" style="flex:1;padding:20px 12px 8px;min-width:0;overflow:auto"><div class="ph" style="padding:0 12px 0 12px;margin-bottom:12px"><h3 style="font-size:18px;align-self:center">Asiento ${th.seat}</h3><span class="chipc ${chosen===3?'ok':''}">${chosen} de 3 elegidos</span></div>
    ${grp('e','Entrada',ENT)}${grp('p','Plato principal',PL)}${grp('b','Bebida',BEB)}</div></div>`;
   else body=`<div class="thb" style="flex-direction:column"><div class="panel" style="flex:none;flex-direction:row;align-items:center;gap:16px;padding:12px 16px 12px 16px"><div class="ph" style="align-items:center;gap:12px"><h3 style="font-size:18px;align-self:center">Asientos</h3><span class="chipc">${done} / ${n} con pedido</span></div>
-   <div class="seats" style="gap:16px;flex-wrap:nowrap">${th.seats.map((s,i)=>`<button class="seatc ${i+1===k?'on':seatDone(s)?'dn':''}" data-act="th-seat" data-i="${i+1}">${i+1}</button>`).join('')}</div></div>
+   <div class="seats" style="gap:16px;flex-wrap:nowrap">${th.seats.map((s,i)=>`<button class="seatc ${i+1===k?'on':seatDone(s)?'dn':(thErr()?'er':'')}" data-act="th-seat" data-i="${i+1}">${i+1}</button>`).join('')}</div></div>
    <div class="panel" style="flex:1;padding:20px 12px 8px;min-width:0;overflow:auto"><div class="ph" style="padding:0 12px 0 12px;margin-bottom:12px"><h3 style="font-size:18px;align-self:center">Asiento ${k}</h3><span class="chipc ${chosen===3?'ok':''}">${chosen} de 3 elegidos</span></div>
    ${grp('e','Entrada',ENT)}${grp('p','Plato principal',PL)}${grp('b','Bebida',BEB)}</div></div>`;
  }else{
   const cols=[['e','1 · Entrada',ENT],['p','2 · Plato principal',PL],['b','3 · Bebida',BEB]];
-  body=`<div class="thb">${cols.map(([g,t,L])=>`<div class="panel qcol"><div class="ph"><h3 style="font-size:18px;align-self:center">${t}</h3><span class="chipc ${sumq(g)===n?'ok':''}" id="cnt-${g}">${sumq(g)} / ${n}</span></div><div class="qlist">${L.map(o=>`<div class="qrow">${(()=>{const qm=qmGet(g,o.n),sm=[o.x?'+ '+money(o.x):'',qm?qm.mods.map(m=>qm.n+'× '+m).join(' · '):''].filter(Boolean).join(' · ');return `<button class="qlab" data-act="th-mod" data-g="${g}" data-n="${o.n}"><span>${o.n}</span>${sm?`<small>${sm}</small>`:''}</button>`})()}<input class="qin" data-g="${g}" data-n="${o.n}" inputmode="numeric" autocomplete="off" value="${th.q[g][o.n]||0}"></div>`).join('')}</div></div>`).join('')}</div>`;
+  body=`<div class="thb">${cols.map(([g,t,L])=>`<div class="panel qcol"><div class="ph"><h3 style="font-size:18px;align-self:center">${t}</h3><span class="chipc ${sumq(g)===n?'ok':(thErr()?'er':'')}" id="cnt-${g}">${sumq(g)} / ${n}</span></div><div class="qlist">${L.map(o=>`<div class="qrow">${(()=>{const qm=qmGet(g,o.n),sm=[o.x?'+ '+money(o.x):'',qm?qm.mods.map(m=>qm.n+'× '+m).join(' · '):''].filter(Boolean).join(' · ');return `<button class="qlab" data-act="th-mod" data-g="${g}" data-n="${o.n}"><span>${o.n}</span>${sm?`<small>${sm}</small>`:''}</button>`})()}<input class="qin" data-g="${g}" data-n="${o.n}" inputmode="numeric" autocomplete="off" value="${th.q[g][o.n]||0}"></div>`).join('')}</div></div>`).join('')}</div>`;
  }
  const foot=th.edit
-  ?`<button class="tb" data-act="th-back" style="padding:10px 24px;margin-right:8px">Cerrar</button><button class="pill filled" id="thsave" data-act="th-save" style="height:56px;padding:0 28px;font-size:16px" ${thCanSave()?'':'disabled'}>Guardar cambios</button>`
-  :`<button class="pill filled" id="thsave" data-act="th-save" style="height:56px;padding:0 28px;font-size:16px" ${thDone()?'':'disabled'}>Guardar</button>`;
+  ?`<button class="tb" data-act="th-back" style="padding:10px 24px;margin-right:8px">Cerrar</button><button class="pill filled" id="thsave" data-act="th-save" style="height:56px;padding:0 28px;font-size:16px" ">Guardar cambios</button>`
+  :`<button class="pill filled" id="thsave" data-act="th-save" style="height:56px;padding:0 28px;font-size:16px" >Guardar</button>`;
  return `<div class="screen">${top}${body}<div class="thf">${foot}</div></div>`;
 }
 function updateQty(){
  const n=S.th.n;['e','p','b'].forEach(g=>{const c=document.getElementById('cnt-'+g);if(c){c.textContent=sumq(g)+' / '+n;c.classList.toggle('ok',sumq(g)===n)}});
- const b=document.getElementById('thsave');if(b)b.disabled=!thCanSave();
+ ['e','p','b'].forEach(g=>{const c=document.getElementById('cnt-'+g);if(c)c.classList.toggle('er',thErr()&&sumq(g)!==n)});
 }
 
 /* ================= diálogos ================= */
@@ -868,20 +879,20 @@ function dlgHTML(){
  if(d.t==='prod'){
   const P0=PROD[d.name],gs=P0.groups,done=gs.every(g=>d.sel[g.id]),miss=gs.find(g=>!d.sel[g.id]),sw=d.sw||{};
   const ok=done&&(d.mode!=='edit'||pmKey(d)!==d.orig);
-  const lab=d.mode==='edit'?(done?'Guardar cambios':'Elige '+miss.l.toLowerCase()):P0.lab?P0.lab:(!done?'Elige '+miss.l.toLowerCase():'Agregar');
+  const lab=d.mode==='edit'?'Guardar cambios':(P0.lab||'Agregar');
   const tg=v=>`<span class="tag ${v?'':'req'}">${v?'Completo':'Obligatorio'}</span>`;
   const tab=(k,l,i)=>`<button class="pm-tab ${d.sec===k?'on':''}" data-act="pm-sec" data-v="${k}">${ic(i,20)}${l}</button>`;
   const swc=g=>{if(!g.swap)return '';const v=sw[g.id];return `<div class="ocs"><button class="oc swap ${v?'on':''}" data-act="pm-swap" data-g="${g.id}">${v?`Cambiar por: ${v}${swX(v)?' · + S/ '+swX(v):''}`:'Cambiar por:'}</button></div>`};
   const swm=d.swm?`<div class="swm"><div class="sq">${ic('search')}<input id="swq" placeholder="Buscar side" autocomplete="off"></div><div class="sl">${SWAP.map(([n,x])=>`<button class="so ${sw[d.swm]===n?'on':''}" data-act="pm-swpick" data-v="${n}" data-f="${n.toLowerCase()}"><i></i>${n}${x?`<small>+ ${money(x)}</small>`:''}</button>`).join('')}</div></div>`:'';
   const cont=d.sec==='pers'
-   ?gs.map(g=>`<div class="pm-g"><div class="gl">${g.l}${tg(d.sel[g.id])}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
+   ?gs.map(g=>`<div class="pm-g"><div class="gl ${d.err&&!d.sel[g.id]?'er':''}">${g.l}${tg(d.sel[g.id])}${d.err&&!d.sel[g.id]?'<span class="em">Elige una opción</span>':''}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
    :`<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
     <div class="pm-abr">${ABR.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
   const dense=gs.some(g=>g.swap);
   b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${P0.sub?' · '+P0.sub:''}</small></div></div>
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${cont}</div></div>
-  <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="pm-ok" ${ok?'':'disabled'}>${lab}</button></div>${swm}</div>`}
+  <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="pm-ok">${lab}</button></div>${swm}</div>`}
  if(d.t==='photo'){const p=PROD[d.name];return `<div class="photo" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':`<div class="ph-e">${ic('img',48)}<span>Este producto aún no tiene foto</span></div>`}<div class="ph-n">${d.name}</div><button class="ph-x" data-act="photo-close" aria-label="Cerrar">${ic('close')}</button></div>`}
  return `<div class="scrim${(d.t==='prod'||d.t==='tmod')?' pmscr':''}" data-act="scrim">${b}</div>`;
 }
@@ -1060,11 +1071,17 @@ stage.addEventListener('click',e=>{
    snack(`${it.name} ${/a$/.test(it.name)?'anulada':'anulado'}. Se avisó a ${st} y quedó en el reporte de anulaciones.`,{ms:6000});render();break}
   case 'pay':snack('Pago: fuera del alcance de este prototipo.');render();break;
   case 'seat':ord().cur=+d.i;render();break;
+  case 'seat-add':{
+   const m=S.order,o=ord(),prev=o.cur;
+   o.seats.push({items:[]});m.pers++;bumpPers(m.name,1);o.cur=o.seats.length-1;const n=o.cur;
+   snack(`Asiento ${n} agregado`,{label:'Deshacer',act:'undo-simple',ms:6000});
+   S.undo=()=>{if(o.seats.length===n+1&&!o.seats[n].items.length){o.seats.pop();m.pers--;bumpPers(m.name,-1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
+   render();break}
   case 'cat':ord().cat=d.c;render();break;
   case 'prod':{
    const n=d.n,p=PROD[n],o=ord();
    if(p.three){openThree();break}
-   if(p.groups){const sel=p.def?{...p.def}:{};if(!p.def)p.groups.forEach(g=>{if(g.id==='term')sel.term='Medium well'});S.dlg={t:'prod',mode:'add',name:n,price:p.p,sel,mm:{},sw:{},swm:null,pre:null,sec:'pers',qty:1,si:o.cur};render();break}
+   if(p.groups){const sel={};S.dlg={t:'prod',mode:'add',name:n,price:p.p,sel,mm:{},sw:{},swm:null,pre:null,sec:'pers',qty:1,si:o.cur};render();break}
    if(p.upsell){S.dlg={t:'up',name:n,si:o.cur};render();break}
    addItem(o,o.cur,{base:n,name:n,price:p.p,qty:1,mods:[]});render();break}
   case 'up-close':S.dlg=null;render();break;
@@ -1085,8 +1102,9 @@ stage.addEventListener('click',e=>{
   case 'pm-abr':{const x=S.dlg;if(x.pre){x.mm[d.v]=x.pre;x.pre=null}else if(x.mm[d.v])delete x.mm[d.v];render();break}
   case 'pm-close':S.dlg=null;render();break;
   case 'pm-ok':{
-   const x=S.dlg,o=ord(),gs=PROD[x.name].groups;if(!gs.every(g=>x.sel[g.id]))break;
-   if(x.mode==='edit'&&pmKey(x)===x.orig)break;
+   const x=S.dlg,o=ord(),gs=PROD[x.name].groups;
+   if(!gs.every(g=>x.sel[g.id])){x.err=true;render();break}
+   if(x.mode==='edit'&&pmKey(x)===x.orig){S.dlg=null;render();break}
    const mods=gs.map(g=>(g.pfx||'')+x.sel[g.id]).concat(Object.entries(x.mm).map(([a,v])=>a+' '+v));
    const custom={sel:{...x.sel},mm:{...x.mm},sw:{...x.sw}},price=pmPrice(x);
    if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
@@ -1111,7 +1129,9 @@ stage.addEventListener('click',e=>{
    else if(mods.length)th.qm[x.g][x.name]={n:Math.min(x.n,x.max),mods};else delete th.qm[x.g][x.name];
    S.dlg=null;render();break}
   case 'th-save':{
-   const th=S.th,o=ord();if(!thCanSave())break;
+   const th=S.th,o=ord();
+   if(!thDone()){th.err=true;if(th.mode==='pivot'){const f=th.seats.findIndex(x=>!seatDone(x));if(f>=0)th.sel=f+1}render();break}
+   if(th.edit&&thCore(th)===th.edit.orig){S.screen='order';S.th=null;render();break}
    const r=thItem(th),snap=JSON.parse(JSON.stringify(th));delete snap.edit;r.it.th=snap;
    if(th.edit){const e=th.edit,it={...r.it,k:r.it.base+'|'+r.it.mods.join(',')};
     if(e.si===r.si)o.seats[e.si].items[e.idx]=it;else{o.seats[e.si].items.splice(e.idx,1);o.seats[r.si].items.push(it)}
