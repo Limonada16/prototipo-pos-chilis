@@ -735,7 +735,7 @@ M.forEach(([c,L])=>{CATP[c]=L.map(([n,p,x])=>{
  if(x==='three')o.three=true;else if(x==='upsell')o.upsell={name:'Fajitas Mixtas',p:52,desc:'Pollo y carne a la parrilla con tortillas, pico de gallo y guacamole.'};else if(x)o.groups=x;
  return n})});
 /* Ribeye 2.0: término + 2 guarniciones (variante «Varias guarniciones») y foto de producto */
-Object.assign(PROD['Ribeye 2.0'],{def:{term:'Medium',side1:'Puré de papas'},lab:'Agregar producto',sub:'incluye 2 guarniciones',img:'ribeye.jpg'});
+Object.assign(PROD['Ribeye 2.0'],{lab:'Agregar producto',sub:'incluye 2 guarniciones',img:'ribeye.jpg'});
 const CATS=M.map(x=>x[0]);
 /* productos agotados: card punteada y atenuada; al tocarla (o mantenerla presionada) no pasa nada */
 const SOLD=new Set(['Big Smasher Burger','Margarita Grilled Chicken']);
