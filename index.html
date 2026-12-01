@@ -302,6 +302,7 @@ input{font:inherit;color:inherit}
 .tk .tacts{display:flex;gap:8px}
 .tk .tacts button{flex:1;height:56px;border-radius:16px;font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .tk .tacts .snd{border:1px solid var(--outline-var)}
+.tk .tacts .snd.ico{flex:none;width:64px;padding:0}
 .tk .tacts .pay{background:var(--pri);color:var(--on-pri)}
 .tk .tacts button:disabled{background:var(--surf-hi);color:rgba(230,224,233,.3);border-color:transparent}
 .scrim .dlg.pm{width:900px;max-width:900px;height:579px;max-height:579px;overflow:hidden;padding:24px;border-radius:28px;display:flex;flex-direction:column}
@@ -783,7 +784,7 @@ function ticketHTML(o){
  }).join('');
  return `<div class="tk"><div class="th">Ticket<span>Chk 2304</span></div><div class="tlist">${rows}</div>
   <div class="tot"><span>Total · IGV incl.</span><b>${money(tot)}</b></div>
-  <div class="tacts"><button class="snd" data-act="send" ${unsentCount(o)?'':'disabled'}>${ic('send',20)}Enviar</button><button class="pay" data-act="pay" ${tot?'':'disabled'}>Pagar</button></div></div>`;
+  <div class="tacts"><button class="snd${tot?' ico':''}" data-act="send" aria-label="Enviar" ${unsentCount(o)?'':'disabled'}>${ic('send',24)}${tot?'':'Enviar'}</button><button class="pay" data-act="pay" ${tot?'':'disabled'}>Pagar</button></div></div>`;
 }
 function orderHTML(){
  const m=S.order,o=ord();
