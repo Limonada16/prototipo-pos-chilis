@@ -838,7 +838,7 @@ function threeHTML(){
  const solo=th.mode==='seat';
  const top=solo
   ?`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me · Asiento ${th.seat}</b><small>${m.name} · Solo asiento ${th.seat} · S/ 25.90 · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div><span class="solo">Solo asiento ${th.seat}</span></div>`
-  :`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me × ${n}</b><small>${m.name} · ${n} ${n===1?'persona':'personas'} · S/ 25.90 c/u · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div>
+  :`<div class="topbar"><button class="iconbtn out" data-act="th-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>3 for Me × ${n}</b><small>${m.name} · ${th.mode==='pivot'?'Compartido · '+n+' '+(n===1?'comensal':'comensales'):n+' '+(n===1?'persona':'personas')} · S/ 25.90 c/u · 1 entrada + 1 plato + 1 bebida</small></div><div class="grow"></div>
   <div class="seg" style="width:300px"><button data-act="th-mode" data-v="pivot" class="${th.mode==='pivot'?'on':''}">${th.mode==='pivot'?ic('check',18):''}Punto pivote</button><button data-act="th-mode" data-v="qty" class="${th.mode==='qty'?'on':''}">${th.mode==='qty'?ic('check',18):''}Por cantidad</button></div></div>`;
  let body;
  if(th.mode!=='qty'){
@@ -1168,6 +1168,10 @@ stage.addEventListener('click',e=>{
    if(th.edit){const e=th.edit,it={...r.it,k:r.it.base+'|'+r.it.mods.join(',')};
     if(e.si===r.si)o.seats[e.si].items[e.idx]=it;else{o.seats[e.si].items.splice(e.idx,1);o.seats[r.si].items.push(it)}
     o.cur=r.si;S.screen='order';S.th=null;snack(r.upd);render();break}
+   if(th.mode==='pivot'){/* punto pivote: un 3 For Me por asiento, cada uno con su elección */
+    th.seats.forEach((sd,i)=>{const one={n:1,mode:'seat',seat:i+1,sel:1,seats:[JSON.parse(JSON.stringify(sd))],q:{e:{},p:{},b:{}},qm:{e:{},p:{},b:{}}};
+     const x=thItem(one);x.it.th=JSON.parse(JSON.stringify(one));addItem(o,x.si,x.it)});
+    o.cur=th.seats.length;S.screen='order';S.th=null;snack(`3 For Me × ${th.seats.length} agregado a los asientos`);render();break}
    addItem(o,r.si,r.it);
    o.cur=r.si;S.screen='order';S.th=null;snack(r.msg);render();break}
   case 'crear-open':S.dlg={t:'crear',name:'',pers:4};render();break;
