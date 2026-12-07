@@ -253,6 +253,15 @@ input{font:inherit;color:inherit}
 .cats{display:flex;flex-wrap:wrap;gap:8px 6px;padding:4px 0 8px;flex:none}
 .cats::-webkit-scrollbar{display:none}
 .cch{height:32px;padding:0 9px;border:1px solid var(--outline-var);border-radius:8px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;flex:none}
+.tabs3{display:flex;width:100%;box-sizing:border-box;border:1px solid var(--outline);border-radius:20px;overflow:hidden;height:40px;flex:none;margin:0 0 4px}
+.tabs3 button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;color:var(--on);border-left:1px solid var(--outline);white-space:nowrap}
+.tabs3 button:first-child{border-left:0}
+.tabs3 button.on{background:var(--sec-cont)}
+.dmg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dm{height:80px;border:1px solid var(--outline-var);border-radius:12px;padding:0 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dm b{font-size:14px;font-weight:500;line-height:20px}
+.dm small{font-size:12px;line-height:16px;color:var(--on-var)}
+.dm.on{background:var(--sec-cont);border:2px solid var(--pri);padding:0 11px}
 .cch.on{background:var(--sec-cont);border-color:var(--sec-cont)}
 .prods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px;align-content:start;overflow:auto;flex:1;min-height:0;padding-bottom:4px;scrollbar-width:thin}
 .prod{position:relative;width:auto;height:100px;flex:none;border:1px solid var(--outline-var);border-radius:12px;background:var(--surf);padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:18px;font-weight:500;transition:transform .1s}
@@ -731,6 +740,28 @@ Object.assign(PROD['Ribeye 2.0'],{lab:'Agregar producto',sub:'incluye 2 guarnici
 const CATS=M.map(x=>x[0]);
 /* productos agotados: card punteada y atenuada; al tocarla (o mantenerla presionada) no pasa nada */
 const SOLD=new Set(['Big Smasher Burger','Margarita Grilled Chicken']);
+/* ---- Bebidas alcohólicas / no alcohólicas (pestañas del catálogo) ---- */
+const TQ={id:'tq',l:'Tipo de tequila · 1.25',o:['TQ AQ 1.25 C/SV','TQ ESP 1.25 C/SV','TQ JUL 1.25 C/SV','TQ NORMAL S 1.25']};
+/* modificadores de bebidas (lista del POS) · [nombre, ayuda] */
+const DM=[['85 AZUCAR','Azúcar · 85'],['86 AZUCAR','Sin azúcar'],['86 HIELO','Sin hielo'],['86 SAL','Sin sal'],['DULCE','Dulce'],['EQUAL','Endulzante'],['FROZEN','Frozen'],['GRANADINA','Granadina'],['NO CUP','Sin vaso'],['NO PREPARAR','No preparar'],['PERFECTO','Perfecto'],['ROCKS','En las rocas'],['SECO','Seco'],['VER SERVER','Ver server']];
+const MA=[
+['Cerveza',[['Amstel',12],['Corona',16],['Corona Bucket',58],['Cusqueña',15],['Cusqueña Trigo',15],['Heineken',16],['Pilsen',14],['Stella Artois',16]]],
+['Margaritas',[['Berry Margarita',27,[TQ]],['Coronitrita',29,[TQ]],['Margarita Platinum',37,[TQ]],['Frozen Raspberry',27,[TQ]],['Presidente Fresa',29,[TQ]],['Trifecta',29,[TQ]],['Paloma Margarita',24,[TQ]],['Jamaica Paradise',27,[TQ]]]],
+['Pisco',[['Algarrobina',26],['Chilcano Mango',26],['Chilcano Maracuyá',26],['Chilcano Mora',26],['Chilcano Pisco',26],['Pisco Punch',26],['Pisco Sour',27],['Shot de Pisco',10]]],
+['Cocktails',[]],
+['Vino',[['Descorche',30],['Chardonnay Botella',79],['Chardonnay Copa',20],['Malbec Botella',79],['Malbec Copa',20],['Reserva Chardonnay',95],['Reserva Malbec',95]]],
+['Whisky',[]],
+['Ron',[['Calypso Cooler',25,'ron'],['Cuba Libre',25,'ron'],['Daiquiri Durazno',26,'ron'],['Daiquiri Fresa',26,'ron'],['Mojito',25,'ron'],['Mojito Fresa',26,'ron'],['Piña Colada',25,'ron'],['Huracán',26,'ron']]],
+['Vodka',[]],['Licores',[]],['Shots',[]]
+];
+MA.forEach(([c,L])=>{CATP[c]=L.map(([n,p,x])=>{
+ const o=PROD[n]||(PROD[n]={p});o.p=p;o.dm=true;
+ if(x==='ron')o.defMod='Ron normal';else if(x){o.groups=x;o.lab='Agregar producto';o.sub='elige el tipo de tequila'}
+ return n})});
+const MN=[['Gaseosas',['Coca-Cola Sabor Original','Coca-Cola Sin Azúcar','Inca Kola Sabor Original','Inca Kola Sin Azúcar','Fanta','Sprite','Coca-Cola 1 litro','Inca Kola 1 litro']],['Aguas',['Agua San Luis Sin Gas','Agua San Luis Con Gas']]];
+MN.forEach(([c,L])=>{CATP[c]=L;L.forEach(n=>PROD[n].dm=true)});
+const TABS=[['Alcohol','Bebidas alcohólicas'],['NoAlc','Bebidas no alcohólicas'],['Alim','Alimentos']];
+const TABCATS={Alim:CATS,Alcohol:MA.map(x=>x[0]),NoAlc:MN.map(x=>x[0])};
 const ENT=[{n:'Chips con Hot Sauce',x:0},{n:'Bowl Salad',x:0}];
 const PL=[{n:'Boneless Bowl',x:0},{n:'Grilled Chicken Salad',x:0},{n:'Texas Tacos',x:3},{n:'Mix Chicken Crispers',x:0},{n:'Media Libra Burger',x:7},{n:'Big Crispy Chicken Sandwich',x:7},{n:'Chicken Basil Pasta',x:7}];
 const BEB=[{n:'Coca-Cola Sin Azúcar 500 ml',x:0},{n:'Inca Kola Sabor Original 500 ml',x:0},{n:'Sprite 500 ml',x:0},{n:'Fanta 500 ml',x:0},{n:'Inca Kola Sin Azúcar 500 ml',x:0},{n:'Coca-Cola Sabor Original 500 ml',x:0},{n:'Agua San Luis Con Gas 625 ml',x:0}];
@@ -739,10 +770,10 @@ const ABR=[['RICE','Arroz'],['GUAC','Guacamole'],['BLACK BEANS','Frijoles negros
 /* postres: abreviaturas propias (Molten Cake y Paradise Pie) */
 const ABRD=[['ICE CRM','Helado de vainilla'],['CHOC','Salsa de chocolate'],['WHIP','Crema chantilly'],['NUTS','Nueces'],['STRAW SC','Salsa de fresa'],['CARAMEL','Caramelo'],['CHERRY','Cereza'],['CANELA','Canela']];
 ['Molten Chocolate Cake','Paradise Pie'].forEach(n=>PROD[n].abr=ABRD);
-const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort()]);
+const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort(),Object.keys(d.dm||{}).sort()]);
 const pmPrice=d=>d.price+Object.values(d.sw||{}).reduce((a,n)=>a+swX(n),0);
 const money=n=>'S/ '+Number(n).toFixed(2);
-function newOrder(n){return {seats:Array.from({length:n+1},()=>({items:[]})),cur:Math.min(1,n),cat:'Promos'}}
+function newOrder(n){return {seats:Array.from({length:n+1},()=>({items:[]})),cur:Math.min(1,n),cat:'Promos',tab:'Alim'}}
 function ord(){const m=S.order;let o=S.orders[m.name];if(!o||o.seats.length!==m.pers+1)o=S.orders[m.name]=newOrder(m.pers);return o}
 /* mantiene el nº de comensales de la mesa/cuenta al agregar o deshacer un asiento */
 function bumpPers(name,dl){const v=S.virtuals.find(x=>x.name===name);if(v){v.pers+=dl;return}
@@ -763,8 +794,8 @@ function addItem(o,si,it){
 }
 /* producto sin personalización: abre solo la sección Modificadores (formato «ADD ICE CRM» = prefijo + ingrediente) */
 function openNoPers(it,si,idx){
- const c=it.custom||{sel:{},mm:{},sw:{}};
- S.dlg={t:'prod',mode:'edit',name:it.base,price:it.price,sel:{},mm:{...(c.mm||{})},sw:{},swm:null,pre:null,sec:'mods',qty:it.qty,si,idx};
+ const c=it.custom||{sel:{},mm:{},sw:{},dm:{}};
+ S.dlg={t:'prod',mode:'edit',name:it.base,price:it.price,sel:{},mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{},swm:null,pre:null,sec:'mods',qty:it.qty,si,idx};
  S.dlg.orig=pmKey(S.dlg);render();
 }
 function ticketHTML(o){
@@ -790,13 +821,14 @@ function ticketHTML(o){
 function orderHTML(){
  const m=S.order,o=ord();
  const seatsB=o.seats.map((s,i)=>`<button class="seat ${seatItems(s)?'has':''} ${i===o.cur?'on':''}" data-act="seat" data-i="${i}">${seatItems(s)?ic('check',20):''}${i===0?'Todos':i}</button>`).join('')+`<button class="seat add" data-act="seat-add" aria-label="Agregar asiento">${ic('add',20)}</button>`;
- const names=CATP[o.cat]||[];
+ const tab=o.tab||'Alim',names=CATP[o.cat]||[];
  const prods=names.length?names.map(n=>{const c=prodCount(o,n);if(SOLD.has(n))return `<button class="prod out" data-act="sold" data-n="${n}" aria-disabled="true"><span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`;return `<button class="prod ${c?'has':''}" data-act="prod" data-n="${n}">${c?`<span class="cnt">${c}</span>`:''}<span class="pn">${n}</span><span>${money(PROD[n].p)}</span></button>`}).join(''):`<div class="help" style="grid-column:1/5">Esta categoría no tiene productos en el prototipo.</div>`;
  return `<div class="screen">
   <div class="topbar" style="height:65px;border-bottom:0;padding:8px 16px"><button class="bk" data-act="order-back" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${m.name}</b><small>${m.pers} ${m.pers===1?'comensal':'comensales'}</small></div><div class="grow"></div></div>
   <div class="ord" style="padding-top:0">
    <div class="cat"><div class="seatcard"><div class="seats">${seatsB}</div></div>
-    <div class="cats">${CATS.map(c=>`<button class="cch ${o.cat===c?'on':''}" data-act="cat" data-c="${c}">${o.cat===c?ic('check',18):''}${c}</button>`).join('')}</div>
+    <div class="tabs3">${TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}">${tab===k?ic('check',18):''}${l}</button>`).join('')}</div>
+    <div class="cats">${TABCATS[tab].map(c=>`<button class="cch ${o.cat===c?'on':''}" data-act="cat" data-c="${c}">${o.cat===c?ic('check',18):''}${c}</button>`).join('')}</div>
     <div class="prods">${prods}</div></div>
    ${ticketHTML(o)}
   </div></div>`;
@@ -923,6 +955,7 @@ function dlgHTML(){
   const swm=d.swm?`<div class="swm"><div class="sq">${ic('search')}<input id="swq" placeholder="Buscar side" autocomplete="off"></div><div class="sl">${SWAP.map(([n,x])=>`<button class="so ${sw[d.swm]===n?'on':''}" data-act="pm-swpick" data-v="${n}" data-f="${n.toLowerCase()}"><i></i>${n}${x?`<small>+ ${money(x)}</small>`:''}</button>`).join('')}</div></div>`:'';
   const cont=d.sec==='pers'
    ?gs.map(g=>`<div class="pm-g"><div class="gl ${d.err&&!d.sel[g.id]?'er':''}">${g.l}${tg(d.sel[g.id])}${d.err&&!d.sel[g.id]?'<span class="em">Elige una opción</span>':''}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
+   :P0.dm?`<div class="gl" style="margin:0 0 12px">Modificadores de bebidas</div><div class="pm-scroll" style="margin-top:0"><div class="dmg">${DM.map(([a,n])=>`<button class="dm ${d.dm&&d.dm[a]?'on':''}" data-act="pm-dm" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`
    :`<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
     <div class="pm-abr">${ABRL.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
@@ -1104,7 +1137,7 @@ stage.addEventListener('click',e=>{
   case 'void-ok':{
    if((S.dlg.val||'')!=='9999'){S.dlg.err='Código del gerente incorrecto.';render();break}
    const x=S.dlg,it=ord().seats[x.i].items[x.k];it.void={reason:x.reason};it.fresh=true;setTimeout(()=>{delete it.fresh},600);S.dlg=null;
-   const st=/Limonada|Margarita|Té|Gaseosa|Cerveza|Chicha|Jugo/.test(it.name)?'Barra':'Cocina';
+   const st=(/Limonada|Margarita|Té|Gaseosa|Cerveza|Chicha|Jugo/.test(it.name)||(PROD[it.base]&&PROD[it.base].dm))?'Barra':'Cocina';
    snack(`${it.name} ${/a$/.test(it.name)?'anulada':'anulado'}. Se avisó a ${st} y quedó en el reporte de anulaciones.`,{ms:6000});render();break}
   case 'pay':snack('Pago: fuera del alcance de este prototipo.');render();break;
   case 'seat':ord().cur=+d.i;render();break;
@@ -1115,14 +1148,15 @@ stage.addEventListener('click',e=>{
    S.undo=()=>{if(o.seats.length===n+1&&!o.seats[n].items.length){o.seats.pop();m.pers--;bumpPers(m.name,-1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
    render();break}
   case 'cat':ord().cat=d.c;render();break;
+  case 'tab':{const o=ord();o.tab=d.v;o.cat=TABCATS[d.v][0];render();break}
   case 'sold':break;
   case 'prod':{
    const n=d.n,p=PROD[n],o=ord();
    if(p.three){openThree();break}
-   if(p.groups){const sel={};S.dlg={t:'prod',mode:'add',name:n,price:p.p,sel,mm:{},sw:{},swm:null,pre:null,sec:'pers',qty:1,si:o.cur};render();break}
+   if(p.groups){const sel={};S.dlg={t:'prod',mode:'add',name:n,price:p.p,sel,mm:{},dm:{},sw:{},swm:null,pre:null,sec:'pers',qty:1,si:o.cur};render();break}
    if(p.upsell){S.dlg={t:'up',name:n,si:o.cur};render();break}
-   addItem(o,o.cur,{base:n,name:n,price:p.p,qty:1,mods:[]});
-   {const si=o.cur,idx=o.seats[si].items.findIndex(x=>x.k===n+'|'&&!x.sent);S.lastAdd={name:n,si,idx};snack(`${n} agregado`,{label:'Modificar',act:'snack-mod',ms:5000})}
+   const dmods=p.defMod?[p.defMod]:[];addItem(o,o.cur,{base:n,name:n,price:p.p,qty:1,mods:dmods});
+   {const si=o.cur,idx=o.seats[si].items.findIndex(x=>x.k===n+'|'+dmods.join(',')&&!x.sent);S.lastAdd={name:n,si,idx};snack(`${n} agregado`,{label:'Modificar',act:'snack-mod',ms:5000})}
    render();break}
   case 'snack-mod':{
    const la=S.lastAdd,o=ord(),it=la&&o.seats[la.si]&&o.seats[la.si].items[la.idx];
@@ -1137,13 +1171,14 @@ stage.addEventListener('click',e=>{
    if(it&&(it.sent||it.void))break;
    if(it&&it.th){openThreeEdit(it,+d.i,+d.k);break}
    if(it&&!it.three&&PROD[it.base]&&!PROD[it.base].groups&&!PROD[it.base].three){openNoPers(it,+d.i,+d.k);break}
-   if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},mm:{...(c.mm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
+   if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
    break}
   case 'pm-opt':S.dlg.sel[d.g]=d.v;delete S.dlg.sw[d.g];S.dlg.swm=null;render();break;
   case 'pm-swap':S.dlg.swm=S.dlg.swm===d.g?null:d.g;render();break;
   case 'pm-swpick':{const x=S.dlg;x.sel[x.swm]=d.v;x.sw[x.swm]=d.v;x.swm=null;render();break}
   case 'photo-close':S.dlg=null;render();break;
   case 'pm-sec':S.dlg.sec=d.v;render();break;
+  case 'pm-dm':{const x=S.dlg;x.dm=x.dm||{};if(x.dm[d.v])delete x.dm[d.v];else x.dm[d.v]=1;render();break}
   case 'pm-pre':S.dlg.pre=S.dlg.pre===d.v?null:d.v;render();break;
   case 'pm-abr':{const x=S.dlg;if(x.pre){x.mm[d.v]=x.pre;x.pre=null}else if(x.mm[d.v])delete x.mm[d.v];render();break}
   case 'pm-close':S.dlg=null;render();break;
@@ -1151,8 +1186,8 @@ stage.addEventListener('click',e=>{
    const x=S.dlg,o=ord(),gs=PROD[x.name].groups||[];
    if(!gs.every(g=>x.sel[g.id])){x.err=true;render();break}
    if(x.mode==='edit'&&pmKey(x)===x.orig){S.dlg=null;render();break}
-   const mods=gs.map(g=>(g.pfx||'')+x.sel[g.id]).concat(Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a));
-   const custom={sel:{...x.sel},mm:{...x.mm},sw:{...x.sw}},price=pmPrice(x);
+   const P=PROD[x.name],mods=(P.defMod?[P.defMod]:[]).concat(gs.map(g=>(g.pfx||'')+x.sel[g.id]),P.dm?DM.map(a=>a[0]).filter(n=>x.dm&&x.dm[n]):Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a));
+   const custom={sel:{...x.sel},mm:{...x.mm},dm:{...(x.dm||{})},sw:{...x.sw}},price=pmPrice(x);
    if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
    else addItem(o,x.si,{base:x.name,name:x.name,price,qty:x.qty,mods,custom});
    S.dlg=null;render();break}
