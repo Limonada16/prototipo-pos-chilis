@@ -736,6 +736,9 @@ const PL=[{n:'Boneless Bowl',x:0},{n:'Grilled Chicken Salad',x:0},{n:'Texas Taco
 const BEB=[{n:'Coca-Cola Sin Azúcar 500 ml',x:0},{n:'Inca Kola Sabor Original 500 ml',x:0},{n:'Sprite 500 ml',x:0},{n:'Fanta 500 ml',x:0},{n:'Inca Kola Sin Azúcar 500 ml',x:0},{n:'Coca-Cola Sabor Original 500 ml',x:0},{n:'Agua San Luis Con Gas 625 ml',x:0}];
 const PREMOD=['86','85','ON SIDE','OUT FIRST','PLAIN',"DON'T MAKE",'TO GO','ONLY','ADD','VER SERVER'];
 const ABR=[['RICE','Arroz'],['GUAC','Guacamole'],['BLACK BEANS','Frijoles negros'],['COB','Choclo'],['FF','Papas fritas'],['VEGGIES','Vegetales al vapor'],['MASH','Puré de papas'],['SW SLAW','Col slaw'],['CEL','Apio'],['F TORT','Tortilla de harina'],['ROOMS','Champiñones'],['CK','Pollo'],['BEEF','Carne'],['QUESO','Chiliqueso'],['HS','Hot sauce'],['HM','Honey mustard'],['HC','Honey chipotle'],['BC','Blue cheese'],['SNS AIOLI','Sweet n’ smoke aioli'],['SC','Sour cream'],['KETCHUP','Ketchup'],['MAYO','Mayonesa'],['P','Pickles'],['MUST','Mostaza'],['L','Lechuga'],['T','Tomate'],['O','Cebolla']];
+/* postres: abreviaturas propias (Molten Cake y Paradise Pie) */
+const ABRD=[['ICE CRM','Helado de vainilla'],['CHOC','Salsa de chocolate'],['WHIP','Crema chantilly'],['NUTS','Nueces'],['STRAW SC','Salsa de fresa'],['CARAMEL','Caramelo'],['CHERRY','Cereza'],['CANELA','Canela']];
+['Molten Chocolate Cake','Paradise Pie'].forEach(n=>PROD[n].abr=ABRD);
 const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort()]);
 const pmPrice=d=>d.price+Object.values(d.sw||{}).reduce((a,n)=>a+swX(n),0);
 const money=n=>'S/ '+Number(n).toFixed(2);
@@ -758,6 +761,12 @@ function addItem(o,si,it){
  const ex=(it.three||it.combo)?null:s.items.find(x=>x.k===k&&!x.three&&!x.combo&&!x.sent);
  if(ex)ex.qty+=it.qty;else s.items.push({...it,k});
 }
+/* producto sin personalización: abre solo la sección Modificadores (formato «ADD ICE CRM» = prefijo + ingrediente) */
+function openNoPers(it,si,idx){
+ const c=it.custom||{sel:{},mm:{},sw:{}};
+ S.dlg={t:'prod',mode:'edit',name:it.base,price:it.price,sel:{},mm:{...(c.mm||{})},sw:{},swm:null,pre:null,sec:'mods',qty:it.qty,si,idx};
+ S.dlg.orig=pmKey(S.dlg);render();
+}
 function ticketHTML(o){
  const tot=orderTotal(o);
  const rows=o.seats.map((s,i)=>{
@@ -767,7 +776,7 @@ function ticketHTML(o){
    const act=S.swp&&S.swp.i===i&&S.swp.k===k;
    const row=x.void?`<button class="li void${x.fresh?' fresh':''}" data-act="line" data-i="${i}" data-k="${k}"><span>${x.name}<em>ANULADO</em></span><span>S/-${rawTotal(x).toFixed(2).replace(/^-/,'')}</span></button>`
     :`<div class="lw ${act?'rv':''}" data-i="${i}" data-k="${k}"><button class="li" data-act="line" data-i="${i}" data-k="${k}"><span>${(x.qty>1||x.three)?x.qty+'× ':''}${x.name}</span><span>${money(itemTotal(x))}</span></button><button class="rowact ${x.sent?'anu':''}" data-act="${x.sent?'row-void':'row-quit'}" data-i="${i}" data-k="${k}" tabindex="-1">${x.sent?'Anular':'Quitar'}</button></div>`;
-   return row+(x.sub?`<div class="mod">${x.sub}</div>`:'')+(x.mods||[]).map(md=>`<div class="mod ${/^SIN |( 86| 85|DON'T MAKE)$/.test(md)?'neg':''}">${md}</div>`).join('');
+   return row+(x.sub?`<div class="mod">${x.sub}</div>`:'')+(x.mods||[]).map(md=>`<div class="mod ${/^SIN |^(86|85) |( 86| 85|DON'T MAKE)$/.test(md)?'neg':''}">${md}</div>`).join('');
   };
   const idx=s.items.map((x,k)=>k),sentK=idx.filter(k=>s.items[k].sent),newK=idx.filter(k=>!s.items[k].sent);
   const mins=sentK.length?Math.max(1,Math.round((Date.now()-Math.max(...sentK.map(k=>s.items[k].sentAt||0)))/60000)):0;
@@ -905,7 +914,7 @@ function dlgHTML(){
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${d.sec==='mods'?'mods':''}">${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="tm-ok">Agregar</button></div></div>`}
  if(d.t==='prod'){
-  const P0=PROD[d.name],gs=P0.groups,done=gs.every(g=>d.sel[g.id]),miss=gs.find(g=>!d.sel[g.id]),sw=d.sw||{};
+  const P0=PROD[d.name],gs=P0.groups||[],nop=!P0.groups,ABRL=P0.abr||ABR,done=gs.every(g=>d.sel[g.id]),miss=gs.find(g=>!d.sel[g.id]),sw=d.sw||{};
   const ok=done&&(d.mode!=='edit'||pmKey(d)!==d.orig);
   const lab=d.mode==='edit'?'Guardar cambios':(P0.lab||'Agregar');
   const tg=v=>`<span class="tag ${v?'':'req'}">${v?'Completo':'Obligatorio'}</span>`;
@@ -916,10 +925,10 @@ function dlgHTML(){
    ?gs.map(g=>`<div class="pm-g"><div class="gl ${d.err&&!d.sel[g.id]?'er':''}">${g.l}${tg(d.sel[g.id])}${d.err&&!d.sel[g.id]?'<span class="em">Elige una opción</span>':''}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
    :`<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
-    <div class="pm-abr">${ABR.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
+    <div class="pm-abr">${ABRL.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
   const dense=gs.some(g=>g.swap);
-  b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${P0.sub?' · '+P0.sub:''}</small></div></div>
-  <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${cont}</div></div>
+  b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${nop?' · sin personalización':''}${P0.sub?' · '+P0.sub:''}</small></div></div>
+  <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${nop?'':tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="pm-ok">${lab}</button></div>${swm}</div>`}
  if(d.t==='photo'){const p=PROD[d.name];return `<div class="photo" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':`<div class="ph-e">${ic('img',48)}<span>Este producto aún no tiene foto</span></div>`}<div class="ph-n">${d.name}</div><button class="ph-x" data-act="photo-close" aria-label="Cerrar">${ic('close')}</button></div>`}
  return `<div class="scrim${(d.t==='prod'||d.t==='tmod')?' pmscr':''}" data-act="scrim">${b}</div>`;
@@ -1112,7 +1121,14 @@ stage.addEventListener('click',e=>{
    if(p.three){openThree();break}
    if(p.groups){const sel={};S.dlg={t:'prod',mode:'add',name:n,price:p.p,sel,mm:{},sw:{},swm:null,pre:null,sec:'pers',qty:1,si:o.cur};render();break}
    if(p.upsell){S.dlg={t:'up',name:n,si:o.cur};render();break}
-   addItem(o,o.cur,{base:n,name:n,price:p.p,qty:1,mods:[]});render();break}
+   addItem(o,o.cur,{base:n,name:n,price:p.p,qty:1,mods:[]});
+   {const si=o.cur,idx=o.seats[si].items.findIndex(x=>x.k===n+'|'&&!x.sent);S.lastAdd={name:n,si,idx};snack(`${n} agregado`,{label:'Modificar',act:'snack-mod',ms:5000})}
+   render();break}
+  case 'snack-mod':{
+   const la=S.lastAdd,o=ord(),it=la&&o.seats[la.si]&&o.seats[la.si].items[la.idx];
+   S.snack=null;clearTimeout(snackT);
+   if(it&&!it.sent&&!it.void)openNoPers(it,la.si,la.idx);else render();
+   break}
   case 'up-close':S.dlg=null;render();break;
   case 'up-keep':{const n=S.dlg.name,o=ord();addItem(o,S.dlg.si,{base:n,name:n,price:PROD[n].p,qty:1,mods:[]});S.dlg=null;render();break}
   case 'up-change':{const n=S.dlg.name,u=PROD[n].upsell,o=ord();addItem(o,S.dlg.si,{base:n,name:u.name,price:u.p,qty:1,mods:[]});S.dlg=null;snack(`Cambiaste a ${u.name}`);render();break}
@@ -1120,6 +1136,7 @@ stage.addEventListener('click',e=>{
    const o=ord(),it=o.seats[+d.i].items[+d.k];
    if(it&&(it.sent||it.void))break;
    if(it&&it.th){openThreeEdit(it,+d.i,+d.k);break}
+   if(it&&!it.three&&PROD[it.base]&&!PROD[it.base].groups&&!PROD[it.base].three){openNoPers(it,+d.i,+d.k);break}
    if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},mm:{...(c.mm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
    break}
   case 'pm-opt':S.dlg.sel[d.g]=d.v;delete S.dlg.sw[d.g];S.dlg.swm=null;render();break;
@@ -1131,10 +1148,10 @@ stage.addEventListener('click',e=>{
   case 'pm-abr':{const x=S.dlg;if(x.pre){x.mm[d.v]=x.pre;x.pre=null}else if(x.mm[d.v])delete x.mm[d.v];render();break}
   case 'pm-close':S.dlg=null;render();break;
   case 'pm-ok':{
-   const x=S.dlg,o=ord(),gs=PROD[x.name].groups;
+   const x=S.dlg,o=ord(),gs=PROD[x.name].groups||[];
    if(!gs.every(g=>x.sel[g.id])){x.err=true;render();break}
    if(x.mode==='edit'&&pmKey(x)===x.orig){S.dlg=null;render();break}
-   const mods=gs.map(g=>(g.pfx||'')+x.sel[g.id]).concat(Object.entries(x.mm).map(([a,v])=>a+' '+v));
+   const mods=gs.map(g=>(g.pfx||'')+x.sel[g.id]).concat(Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a));
    const custom={sel:{...x.sel},mm:{...x.mm},sw:{...x.sw}},price=pmPrice(x);
    if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
    else addItem(o,x.si,{base:x.name,name:x.name,price,qty:x.qty,mods,custom});
