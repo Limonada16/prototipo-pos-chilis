@@ -758,8 +758,18 @@ MA.forEach(([c,L])=>{CATP[c]=L.map(([n,p,x])=>{
  const o=PROD[n]||(PROD[n]={p});o.p=p;o.dm=true;
  if(x==='ron')o.defMod='Ron normal';else if(x){o.groups=x;o.lab='Agregar producto';o.sub='elige el tipo de tequila'}
  return n})});
-const MN=[['Gaseosas',['Coca-Cola Sabor Original','Coca-Cola Sin Azúcar','Inca Kola Sabor Original','Inca Kola Sin Azúcar','Fanta','Sprite','Coca-Cola 1 litro','Inca Kola 1 litro']],['Aguas',['Agua San Luis Sin Gas','Agua San Luis Con Gas']]];
-MN.forEach(([c,L])=>{CATP[c]=L;L.forEach(n=>PROD[n].dm=true)});
+const MN=[
+['Gaseosas',[['Schweppes',7],['Agua con gas',6],['Agua sin gas',6],['Coca Cola PET',8],['Coca Zero PET',8],['Fanta PET',8],['Inca Kola PET',8],['Inca Zero PET',8]]],
+['Milkshake',[['Oreo Shake',16],['Choc Shake',16],['Coffee Shake',16],['Straw Shake',16],['Vani Shake',16]]],
+['Limonada',[['Limonada Frozen',9],['Limonada Mineral',9],['Limonada Natural',9],['Mineral Hierba Luisa',12],['Natural Hierba Luisa',12]]],
+['Infusiones',[['Anís',6],['Manzanilla',6],['Té',6]]],
+['Smoothie',[]],
+['Refrescantes',[['Black Straw SP',13],['Ice Tea LTO',13],['Ice Tea Black',13],['Ice Tea Mango',13],['Spring',13],['Naranjada',14],['Lime Rita',9],['Mango Rita',13]]],
+['Jugos',[['Piña Colada Virgen',14],['Jugo de Durazno',12],['Jugo de Fresa',12],['Jugo de Naranja',12],['Jugo de Piña',12],['Jugo de Mango',12],['Jugo de Maracuyá',12]]]
+];
+MN.forEach(([c,L])=>{CATP[c]=L.map(([n,p])=>{const o=PROD[n]||(PROD[n]={p});o.p=p;o.dm=true;return n})});
+/* bebidas del menú de Alimentos: mismos modificadores de bebidas */
+CATP['Bebidas'].forEach(n=>PROD[n].dm=true);
 const TABS=[['Alcohol','Bebidas alcohólicas'],['NoAlc','Bebidas no alcohólicas'],['Alim','Alimentos']];
 const TABCATS={Alim:CATS,Alcohol:MA.map(x=>x[0]),NoAlc:MN.map(x=>x[0])};
 const ENT=[{n:'Chips con Hot Sauce',x:0},{n:'Bowl Salad',x:0}];
