@@ -254,7 +254,11 @@ input{font:inherit;color:inherit}
 .seatcard .seat{height:40px;margin:4px 0;padding:0 16px;min-width:0;gap:8px;grid-auto-flow:column;align-items:center;font-weight:500;color:var(--on-var);letter-spacing:.1px}
 .seatcard .seat.has{background:#1f5225;border-color:#1f5225;color:#b5f2b2}
 .seatcard .seat.on{background:#ccc2dc;border-color:#ccc2dc;color:#332d41;border-radius:12px}
-.seatcard .seat.add{padding:0;width:40px;min-width:40px;color:var(--on-var)}
+.smscr{position:absolute;inset:0;z-index:40}
+.smenu{position:absolute;z-index:41;min-width:176px;background:var(--surf-top);border-radius:8px;padding:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.smi{display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 16px;border:0;background:none;color:var(--on);font:400 14px Roboto,sans-serif;text-align:left;cursor:pointer}
+.smi.off{color:var(--on);cursor:default}.smi.hint{height:32px;color:#6b666f;padding-left:46px;cursor:default;margin-top:-8px}
+.seat.add{padding:0;width:40px;min-width:40px;color:var(--on-var)}
 .seat{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--outline-var);border-radius:12px;font-size:14px;display:grid;place-items:center;white-space:nowrap}
 .seat:hover{background:rgba(230,224,233,.07)}
 .seat.on{background:#d4c9ea;color:#2a2238;border-color:#d4c9ea;border-radius:20px}
@@ -796,7 +800,7 @@ function ord(){const m=S.order;let o=S.orders[m.name];if(!o||o.seats.length!==m.
 /* mantiene el nº de comensales de la mesa/cuenta al agregar o deshacer un asiento */
 function bumpPers(name,dl){const v=S.virtuals.find(x=>x.name===name);if(v){v.pers+=dl;return}
  const mt=/^Mesa (\S+)$/.exec(name);if(mt&&S.tables[mt[1]])S.tables[mt[1]].pers=(S.tables[mt[1]].pers||4)+dl}
-function openOrder(name,pers){S.swp=null;S.order={name,pers};ord();S.screen='order';S.snack=null;S.dlg=null;S.sel=null;render()}
+function openOrder(name,pers){S.swp=null;S.smenu=null;S.order={name,pers};ord();S.screen='order';S.snack=null;S.dlg=null;S.sel=null;render()}
 const seatName=i=>i===0?'Compartido':'Asiento '+i;
 const itemTotal=it=>it.void?0:(it.total!=null?it.total:it.price*it.qty);
 const seatItems=s=>s.items.reduce((a,i)=>a+(i.void?0:i.qty),0);
@@ -838,6 +842,8 @@ function ticketHTML(o){
   <div class="tot"><span>Total · IGV incl.</span><b>${money(tot)}</b></div>
   <div class="tacts"><button class="snd${tot?' ico':''}" data-act="send" aria-label="Enviar" ${unsentCount(o)?'':'disabled'}>${ic('send',24)}${tot?'':'Enviar'}</button><button class="pay" data-act="pay" ${tot?'':'disabled'}>Pagar</button></div></div>`;
 }
+function smenuHTML(o){const i=S.smenu.i,has=o.seats[i]&&seatItems(o.seats[i])>0;
+ return `<div class="smscr" data-act="smenu-close"></div><div class="smenu" style="left:${S.smenu.x}px;top:${S.smenu.y}px">${has?`<div class="smi off">${ic('remove',18)}Quitar asiento ${i}</div><div class="smi hint">Tiene productos</div>`:`<button class="smi" data-act="seat-del" data-i="${i}">${ic('remove',18)}Quitar asiento ${i}</button>`}</div>`}
 function orderHTML(){
  const m=S.order,o=ord();
  const seatsB=o.seats.map((s,i)=>`<button class="seat ${seatItems(s)?'has':''} ${i===o.cur?'on':''}" data-act="seat" data-i="${i}">${seatItems(s)?ic('check',20):''}${i===0?'Todos':i}</button>`).join('')+`<button class="seat add" data-act="seat-add" aria-label="Agregar asiento">${ic('add',20)}</button>`;
@@ -851,7 +857,7 @@ function orderHTML(){
     <div class="cats">${TABCATS[tab].map(c=>`<button class="cch ${o.cat===c?'on':''}" data-act="cat" data-c="${c}">${o.cat===c?ic('check',18):''}${c}</button>`).join('')}</div>
     <div class="prods">${prods}</div></div>
    ${ticketHTML(o)}
-  </div></div>`;
+  </div>${S.smenu?smenuHTML(o):''}</div>`;
 }
 
 /* ---- 3 for Me ---- */
@@ -1073,6 +1079,8 @@ function startMapNow(quiet){ // sin login: entra directo al mapa con las mesas a
 let lpT=null,lpFired=false,lpXY=null;
 const lpCancel=()=>{clearTimeout(lpT);lpT=null};
 stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.prod');if(!c||c.classList.contains('out')||S.dlg)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpT=null;lpFired=true;S.dlg={t:'photo',name:c.dataset.n};render()},1000)});
+stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.seat:not(.add)');if(!c||S.dlg||S.screen!=='order')return;const o=ord(),i=+c.dataset.i;if(i<1||i!==o.seats.length-1)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();
+ lpT=setTimeout(()=>{lpT=null;lpFired=true;const r=c.getBoundingClientRect(),sr=stage.getBoundingClientRect(),k=swScale();S.smenu={i,x:Math.round((r.left-sr.left)/k),y:Math.round((r.bottom-sr.top)/k+4)};render()},700)});
 stage.addEventListener('pointerup',lpCancel);stage.addEventListener('pointercancel',lpCancel);stage.addEventListener('pointerleave',lpCancel);
 stage.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)lpCancel()});
 /* deslizar una línea del ticket hacia la izquierda: Quitar (por enviar) / Anular (enviada) */
@@ -1098,7 +1106,7 @@ stage.addEventListener('pointerup',swEnd);stage.addEventListener('pointercancel'
 stage.addEventListener('contextmenu',e=>{if(e.target.closest('.prod'))e.preventDefault()});
 stage.addEventListener('click',e=>{
  if(swiped){swiped=false;return}
- if(lpFired){lpFired=false;if(!e.target.closest('[data-act="photo-close"]'))return}
+ if(lpFired){lpFired=false;if(!e.target.closest('[data-act="photo-close"],.smenu,.smscr'))return}
  const el=e.target.closest('[data-act]'); if(!el)return;
  const a=el.dataset.act, d=el.dataset;
  if(S.swp&&!e.target.closest('.rowact')){swClose();if(a==='line')return}
@@ -1167,6 +1175,13 @@ stage.addEventListener('click',e=>{
    snack(`${it.name} ${/a$/.test(it.name)?'anulada':'anulado'}. Se avisó a ${st} y quedó en el reporte de anulaciones.`,{ms:6000});render();break}
   case 'pay':snack('Pago: fuera del alcance de este prototipo.');render();break;
   case 'seat':ord().cur=+d.i;render();break;
+  case 'smenu-close':S.smenu=null;render();break;
+  case 'seat-del':{const m=S.order,o=ord(),n=+d.i;S.smenu=null;
+   if(n!==o.seats.length-1||n<1||o.seats[n].items.length){render();break}
+   const prev=o.cur;o.seats.pop();m.pers--;bumpPers(m.name,-1);o.cur=Math.min(o.cur,o.seats.length-1);
+   snack(`Asiento ${n} quitado`,{label:'Deshacer',act:'undo-simple',ms:6000});
+   S.undo=()=>{if(o.seats.length===n){o.seats.push({items:[]});m.pers++;bumpPers(m.name,1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
+   render();break}
   case 'seat-add':{
    const m=S.order,o=ord(),prev=o.cur;
    o.seats.push({items:[]});m.pers++;bumpPers(m.name,1);o.cur=o.seats.length-1;const n=o.cur;
