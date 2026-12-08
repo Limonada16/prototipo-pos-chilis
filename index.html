@@ -201,6 +201,14 @@ input{font:inherit;color:inherit}
 .dlg.c{text-align:center}
 .dlg.c .ic{display:grid;place-items:center;color:var(--pri);margin-bottom:16px}
 .dlg.c p{margin-top:12px}
+.dlg.kit{width:640px}
+.dlg.kit .in p{margin-top:8px}
+.kbox{margin:0 24px;background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:220px;overflow:auto}
+.kbox .kh{display:flex;align-items:center;font-size:16px;font-weight:500;margin-bottom:2px}.kbox .kh b{flex:1;font-weight:500}
+.kbox .kn{min-width:24px;height:20px;padding:0 6px;border-radius:10px;background:var(--sec-cont);font-size:12px;display:grid;place-items:center}
+.kbox .kl{font-size:14px;line-height:20px}.kbox .kl small{display:block;font-size:12px;color:var(--on-var);padding-left:14px}
+.kbtn{height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--pri);color:var(--on-pri);font:500 16px Roboto,sans-serif;cursor:pointer}
+.tact .hd .st.sent{gap:6px;font-size:12px;height:24px;padding:0 10px;background:var(--surf-hi);border-radius:12px;border:0}
 .dlg .acts{display:flex;justify-content:flex-end;gap:8px;padding:24px}
 .dlg .field{background:transparent}
 .dlg .field .fl{background:var(--surf-hi)}
@@ -792,6 +800,8 @@ function openOrder(name,pers){S.swp=null;S.order={name,pers};ord();S.screen='ord
 const seatName=i=>i===0?'Compartido':'Asiento '+i;
 const itemTotal=it=>it.void?0:(it.total!=null?it.total:it.price*it.qty);
 const seatItems=s=>s.items.reduce((a,i)=>a+(i.void?0:i.qty),0);
+const kitchenList=o=>o.seats.flatMap((st,si)=>st.items.filter(i=>!i.sent&&!i.void).map(it=>({si,it})));
+const hhmm=t=>new Date(t).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
 const unsentCount=o=>o.seats.reduce((a,s)=>a+s.items.filter(i=>!i.sent).length,0);
 const rawTotal=it=>it.total!=null?it.total:it.price*it.qty;
 const seatTotal=s=>s.items.reduce((a,i)=>a+itemTotal(i),0);
@@ -821,8 +831,8 @@ function ticketHTML(o){
   };
   const idx=s.items.map((x,k)=>k),sentK=idx.filter(k=>s.items[k].sent),newK=idx.filter(k=>!s.items[k].sent);
   const mins=sentK.length?Math.max(1,Math.round((Date.now()-Math.max(...sentK.map(k=>s.items[k].sentAt||0)))/60000)):0;
-  const lines=s.items.length?(sentK.length?`<div class="sec">Enviado · hace ${mins} min</div>`:'')+sentK.map(k=>line(s.items[k],k)).join('')+(sentK.length&&newK.length?`<div class="sec">Por enviar</div>`:'')+newK.map(k=>line(s.items[k],k)).join(''):`<div class="empty">Aún sin productos · toca una card del catálogo</div>`;
-  return `<div class="tact"><div class="hd">${ic(i?'person':'radio',18)}<b>${i?i:'Todos'}</b><span class="st">Tomando pedido</span></div>${lines}</div>`;
+  const lines=s.items.length?(sentK.length&&newK.length?`<div class="sec">Enviado · hace ${mins} min</div>`:'')+sentK.map(k=>line(s.items[k],k)).join('')+(sentK.length&&newK.length?`<div class="sec">Por enviar</div>`:'')+newK.map(k=>line(s.items[k],k)).join(''):`<div class="empty">Aún sin productos · toca una card del catálogo</div>`;
+  return `<div class="tact"><div class="hd">${ic(i?'person':'radio',18)}<b>${i?i:'Todos'}</b>${sentK.length&&!newK.length?`<span class="st sent">${ic('send',14)}Enviado ${hhmm(Math.max(...sentK.map(k=>s.items[k].sentAt||Date.now())))}</span>`:'<span class="st">Tomando pedido</span>'}</div>${lines}</div>`;
  }).join('');
  return `<div class="tk"><div class="th">Ticket<span>Chk 2304</span></div><div class="tlist">${rows}</div>
   <div class="tot"><span>Total · IGV incl.</span><b>${money(tot)}</b></div>
@@ -916,6 +926,10 @@ function stepper(v,min=0){return `<div class="step"><span>Comensales</span><div 
 function dlgHTML(){
  const d=S.dlg; if(!d)return '';
  let b='';
+ if(d.t==='kitchen'){const o=ord(),ls=kitchenList(o),n=ls.reduce((a,x)=>a+x.it.qty,0),ss=[...new Set(ls.map(x=>x.si))],dr=ls.every(x=>(PROD[x.it.name]||{}).dm),w=n===1?(dr?'bebida':'producto'):(dr?'bebidas':'productos');
+  b=`<div class="dlg kit"><div class="in"><h4>Enviar a cocina</h4><p>${S.order.name} · ${ss.length===1?seatName(ss[0]):ss.length+' asientos'} · ${n} ${w}</p></div>
+  <div class="kbox"><div class="kh"><b>Cocina</b><span class="kn">${n}</span></div>${ls.map(x=>`<div class="kl">${x.it.qty}× ${x.it.name}${[x.it.sub].concat(x.it.mods||[]).filter(Boolean).map(m=>`<small>${m}</small>`).join('')}</div>`).join('')}</div>
+  <div class="acts"><button class="tb" data-act="kit-cancel">Cancelar</button><button class="kbtn" data-act="kit-ok">Enviar (${n})</button></div></div>`}
  if(d.t==='already')b=`<div class="dlg c"><div class="in"><div class="ic">${ic('chk',28)}</div><h4>Ya marcaste tu entrada</h4><p>Hoy a las ${S.employees[S.empCode].marked}. No se registra una marca nueva.</p></div><div class="acts" style="justify-content:center"><button class="tb" data-act="dlg-home">Volver al inicio</button><button class="tb" data-act="dlg-orders">Tomar pedidos</button></div></div>`;
  if(d.t==='void')b=`<div class="dlg" style="width:360px"><div class="in"><h4>Anular «${d.name}»</h4><p style="margin-top:12px">Ya se envió a cocina. Elige el motivo de la anulación.</p></div>
   <div style="padding:8px 12px 0">${['Error del mesero','Cliente cambió de opinión','Demora en cocina'].map(r=>`<button class="rad ${d.reason===r?'on':''}" data-act="void-reason" data-r="${r}"><i><s></s></i><span><b>${r}</b></span></button>`).join('')}</div>
@@ -1132,7 +1146,9 @@ stage.addEventListener('click',e=>{
   case 'virt-open':openOrder(S.virtuals[+d.i].name,S.virtuals[+d.i].pers);break;
   case 'order-back':S.screen='map';S.snack=null;render();break;
   case 'opts':snack('Opciones de mesa: fuera del alcance de este prototipo.');render();break;
-  case 'send':{const o=ord();o.seats.forEach(st=>st.items.forEach(it=>{if(!it.sent){it.sent=true;it.sentAt=Date.now()}}));S.swp=null;snack('Pedido enviado a cocina · Chk 2304');render();break}
+  case 'send':{if(unsentCount(ord())){S.dlg={t:'kitchen'};render()}break}
+  case 'kit-cancel':S.dlg=null;render();break;
+  case 'kit-ok':{const o=ord(),ls=kitchenList(o),n=ls.reduce((a,x)=>a+x.it.qty,0),dr=ls.every(x=>(PROD[x.it.name]||{}).dm);o.seats.forEach(st=>st.items.forEach(it=>{if(!it.sent){it.sent=true;it.sentAt=Date.now()}}));S.swp=null;S.dlg=null;snack('Enviado a cocina · '+n+' '+(n===1?(dr?'bebida':'producto'):(dr?'bebidas':'productos')));render();break}
   case 'row-quit':{const o=ord(),sI=+d.i,k=+d.k,row=el.closest('.lw');
    const doit=()=>{const it=o.seats[sI].items.splice(k,1)[0];S.swp=null;
     snack(`${it.name} quitado`,{label:'Deshacer',act:'undo-simple',ms:5000});
