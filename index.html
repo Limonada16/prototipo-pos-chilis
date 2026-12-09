@@ -85,8 +85,8 @@ input{font:inherit;color:inherit}
 .card.pri span{color:var(--on-pri-cont)}
 
 /* ---- código ---- */
-.code-body{flex:1;display:flex;align-items:center;justify-content:center;gap:48px;padding-bottom:20px}
-.form{width:380px;display:flex;flex-direction:column;gap:16px}
+.code-body{flex:1;display:flex;align-items:center;justify-content:center;gap:48px}
+.form{width:380px;display:flex;flex-direction:column;gap:18px}
 .lbl{font-size:14px;font-weight:500;letter-spacing:.1px;margin-bottom:-4px}
 .seg{display:flex;height:40px;width:310px;border:1px solid var(--outline);border-radius:20px;overflow:hidden}
 .seg button{flex:1;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid var(--outline)}
@@ -100,6 +100,13 @@ input{font:inherit;color:inherit}
 .field .val.dots{letter-spacing:10px;font-size:20px}
 .field.err{border-color:var(--err);border-width:2px}
 .field.err .fl{color:var(--err)}
+.field.foc{border:2px solid var(--pri);padding:0 15px}.field.foc .fl{color:var(--pri);left:11px}
+.field.err2 .fl{color:var(--on-var)}.field .eic{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#f2b8b5;display:grid}
+.field .caret{width:2px;height:20px;background:var(--pri);margin-right:2px;animation:blink 1s steps(1) infinite}
+.field .val.dots+.caret{margin-left:-8px}
+@keyframes blink{50%{opacity:0}}
+.banner.al{min-height:44px;box-sizing:border-box;padding:6px 16px;gap:10px;font-size:12px;line-height:16px;border-radius:12px}
+.banner.al svg{flex:none}
 .field.dis{border-color:var(--outline-var);color:rgba(230,224,233,.38)}
 .field.dis .val{color:rgba(230,224,233,.38)}
 .field.dis .fl{color:rgba(230,224,233,.38)}
@@ -111,10 +118,10 @@ input{font:inherit;color:inherit}
 .big{height:56px;border-radius:28px;font-size:16px;width:100%;justify-content:center}
 .link{color:var(--pri);font-weight:500;font-size:14px;align-self:flex-start;padding:8px 16px}
 .keypad{display:grid;grid-template-columns:repeat(3,100px);gap:10px}
-.keypad button{height:56px;border-radius:16px;background:var(--sec-cont);font-size:18px;display:grid;place-items:center}
+.keypad button{height:56px;border-radius:16px;background:var(--sec-cont);color:#e8def8;font-size:16px;font-weight:500;letter-spacing:.15px;display:grid;place-items:center}
 .keypad button:hover{filter:brightness(1.15)}
 .keypad button:active{transform:scale(.96)}
-.keypad button.t{background:none;color:var(--pri);font-size:14px;font-weight:500}
+.keypad button.t{background:none;color:var(--pri);font-size:16px;font-weight:500}
 .keypad button:disabled{background:var(--surf-hi);color:rgba(230,224,233,.28);filter:none;transform:none}
 .keypad button.t:disabled{background:none;color:rgba(208,188,255,.3)}
 
@@ -212,6 +219,7 @@ input{font:inherit;color:inherit}
 .dlg .field{background:transparent}
 .dlg .field .fl{background:var(--surf-hi)}
 .dlg .field input{background:none;border:0;outline:0;font-size:16px;width:100%}
+.dlg .field input::placeholder{color:rgba(230,224,233,.38)}
 .dlg .field:focus-within{border:2px solid var(--pri);padding:0 15px}
 .dlg .field:focus-within .fl{color:var(--pri)}
 .step{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;height:64px;padding:0 16px;margin-top:16px;font-size:16px}
@@ -547,7 +555,7 @@ function freshTables(){
 }
 let S;
 function fresh(){
- S={screen:'home',mode:'entrada',code:'',fails:0,lockUntil:0,err:null,emp:null,empCode:null,
+ S={screen:'code',mode:'login',code:'',fails:0,lockUntil:0,err:null,emp:null,empCode:null,
   employees:JSON.parse(JSON.stringify(EMP0)),dlg:null,snack:null,undo:null,
   pick:new Set(),view:'mine',mapMode:'normal',panel:null,sel:null,giveSel:new Set(),joinSel:new Set(),
   virtuals:[{name:'Familia Rojas',pers:4},{name:'Oficina Andina',pers:6},{name:'Sofía y Marco',pers:2},{name:'Para llevar · Pedro',pers:1},{name:'Cuenta de Luis',pers:2}],order:null,orders:{},th:null,tables:freshTables(),joins:0,count:5,pending:null};
@@ -584,27 +592,27 @@ function homeHTML(){
   </div>
  </div>`;
 }
-const TITLES={entrada:'Marcar entrada',salida:'Marcar salida',descanso:'Marcar descanso',pedidos:'Marca tu entrada'};
-const BTN={entrada:'Marcar entrada',salida:'Marcar salida',descanso:'Marcar descanso',pedidos:'Marcar entrada y continuar'};
+const TITLES={login:'Iniciar sesión',entrada:'Marcar entrada',salida:'Marcar salida',descanso:'Marcar descanso',pedidos:'Marca tu entrada'};
+const BTN={login:'Ingresar',entrada:'Marcar entrada',salida:'Marcar salida',descanso:'Marcar descanso',pedidos:'Marcar entrada y continuar'};
 function codeHTML(){
- const lk=locked(), full=S.code.length===4, m=S.mode;
- const seg=m==='pedidos'?'':`<div class="lbl">Tipo de marca</div>
+ const lk=locked(), full=S.code.length===4, m=S.mode, lg=m==='login';
+ const seg=m==='pedidos'||lg?'':`<div class="lbl">Tipo de marca</div>
   <div class="seg">${[['entrada','Entrada'],['descanso','Descanso'],['salida','Salida']].map(([k,l])=>`<button data-act="seg" data-m="${k}" class="${m===k?'on':''}" ${lk?'disabled':''}>${m===k?ic('check',18):''}${l}</button>`).join('')}</div>`;
  const notice=m==='pedidos'&&!lk?`<div class="info">${ic('info',20)}<span>Antes de tomar pedidos debes marcar tu entrada del día.</span></div>`:'';
  let val;
  if(lk)val=`<span class="val ph">4 dígitos</span>`;
- else if(S.code)val=`<span class="val dots">${'•'.repeat(S.code.length)}</span>`;
- else val=`<span class="val ph">Código de empleado</span>`;
- const field=`<div class="field ${S.err&&!lk?'err':''} ${lk?'dis':''}">${(lk||S.code||S.err)?`<span class="fl">Código de empleado</span>`:''}${val}</div>`;
- const support=S.err&&!lk?`<div class="support">${S.err}</div>`:'';
- const infoRow=full&&!lk&&!S.err?`<div class="info">${ic('check',20)}<span>Se registrará a las ${NOW} en Local San Borja</span></div>`:'';
- const banner=lk?`<div class="banner">${ic('error',22)}<span>Por seguridad bloqueamos el teclado 15 s. Si olvidaste tu código, pide ayuda a tu gerente.</span></div>`:'';
+ else if(S.code)val=`<span class="val dots">${'•'.repeat(S.code.length)}</span>${lg?'<i class="caret"></i>':''}`;
+ else val=lg?`<i class="caret"></i><span class="val ph">4 dígitos</span>`:`<span class="val ph">Código de empleado</span>`;
+ const field=`<div class="field ${S.err&&!lk?(lg?'err2':'err'):''} ${lk?'dis':''} ${lg&&!lk&&!S.err?'foc':''}">${(lg||lk||S.code||S.err)?`<span class="fl">Código de empleado</span>`:''}${val}${lg&&S.err&&!lk?`<span class="eic">${ic('error',20)}</span>`:''}</div>`;
+ const support=S.err&&!lk?(lg?`<div class="banner al">${ic('error',20)}<span>${S.err}</span></div>`:`<div class="support">${S.err}</div>`):'';
+ const infoRow=!lg&&full&&!lk&&!S.err?`<div class="info">${ic('check',20)}<span>Se registrará a las ${NOW} en Local San Borja</span></div>`:'';
+ const banner=lk?`<div class="banner${lg?' al':''}">${ic('error',lg?20:22)}<span>Por seguridad bloqueamos el teclado 15 s. Si olvidaste tu código, pide ayuda a tu gerente.</span></div>`:'';
  const btn=lk?`<button class="pill filled big" disabled id="lockbtn">Intenta de nuevo en 0:${String(Math.max(0,Math.ceil((S.lockUntil-Date.now())/1000))).padStart(2,'0')}</button>`
   :`<button class="pill filled big" data-act="submit" ${full?'':'disabled'}>${BTN[m]}</button>`;
  const forgot=lk?`<button class="link" data-act="forgot">Olvidé mi código</button>`:'';
  const key=n=>`<button data-act="key" data-k="${n}" ${lk?'disabled':''}>${n}</button>`;
  return `<div class="screen">
-  <div class="topbar"><button class="iconbtn out" data-act="back" aria-label="Volver" style="width:40px;height:40px">${ic('back')}</button><div class="title" style="margin-left:4px">${TITLES[m]}</div><div class="grow"></div>${clockHTML()}</div>
+  <div class="topbar">${lg?'':`<button class="iconbtn out" data-act="back" aria-label="Volver" style="width:40px;height:40px">${ic('back')}</button>`}<div class="title" style="${lg?'':'margin-left:4px'}">${TITLES[m]}</div><div class="grow"></div>${clockHTML()}</div>
   <div class="code-body">
    <div class="form">${seg}${notice}${field}${support}${infoRow}${banner}${btn}${forgot}</div>
    <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}
@@ -964,9 +972,9 @@ function dlgHTML(){
  if(d.t==='voidmgr')b=`<div class="dlg" style="width:400px"><div class="in"><h4>Aprobación del gerente</h4><p style="margin-top:12px">Anular un ítem enviado a cocina requiere el código del gerente.</p>
   <div class="field ${d.err?'err':''}" style="margin-top:20px;text-align:left"><span class="fl">Código del gerente</span><input id="mgr" type="password" inputmode="numeric" maxlength="4" placeholder="4 dígitos" autocomplete="off" value="${d.val||''}"></div>${d.err?`<div class="support" style="margin-top:6px;text-align:left">${d.err}</div>`:''}</div>
   <div class="acts"><button class="tb" data-act="void-back">Volver</button><button class="tb" data-act="void-ok">Autorizar y anular</button></div></div>`;
- if(d.t==='early')b=`<div class="dlg c" style="width:420px"><div class="in"><div class="ic">${ic('clock',28)}</div><h4>Fuera de tu horario</h4><p>Tu turno empieza a las ${S.emp.early} y llegas con más de 15 min de anticipación. Pide la autorización de tu gerente.</p>
-  <div class="field ${d.err?'err':''}" style="margin-top:24px;text-align:left"><span class="fl">Código del gerente</span><input id="mgr" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="${d.val||''}"></div>${d.err?`<div class="support" style="margin-top:6px;text-align:left">${d.err}</div>`:''}</div>
-  <div class="acts" style="justify-content:flex-end"><button class="tb" data-act="dlg-early-back">Volver</button><button class="tb" data-act="dlg-early-ok">Autorizar y marcar</button></div></div>`;
+ if(d.t==='early')b=`<div class="dlg c" style="width:420px"><div class="in"><div class="ic">${ic('clock',24)}</div><h4 style="white-space:nowrap">Tu turno empieza a las ${S.emp.early}</h4><p style="text-align:left;margin-top:16px">Para ingresar antes de tu turno, tu gerente debe autorizar con su código.</p>
+  <div class="field ${d.err?'err':''}" style="margin-top:24px;text-align:left"><span class="fl">Código del gerente</span><input id="mgr" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 dígitos" value="${d.val||''}"></div>${d.err?`<div class="support" style="margin-top:6px;text-align:left">${d.err}</div>`:''}</div>
+  <div class="acts" style="justify-content:flex-end"><button class="tb" data-act="dlg-early-back">Volver</button><button class="tb" data-act="dlg-early-ok">${S.mode==='login'?'Autorizar e ingresar':'Autorizar y marcar'}</button></div></div>`;
 
  if(d.t==='confirmPick'){const ids=[...S.pick],end=(S.emp.shift.split('–')[1]||'').trim();b=`<div class="dlg" style="width:312px"><div class="in"><h4>¿Empezar turno con ${ids.length} ${ids.length===1?'mesa':'mesas'}?</h4><p>Atenderás ${ids.length===1?'la mesa':'las mesas'} ${list(ids)}${end?' hasta las '+end:''}${end&&end.endsWith('.')?'':'.'}</p></div><div class="acts"><button class="tb" data-act="confirm-review">Revisar</button><button class="tb" data-act="confirm-go">Empezar turno</button></div></div>`}
  if(d.t==='crear')b=`<div class="dlg" style="width:400px"><div class="in"><h4>Crear mesa</h4><p style="margin-top:12px">La mesa se agregará a Mis mesas.</p>
@@ -1050,17 +1058,17 @@ function submit(){
  if(!emp){
   S.fails++;S.code='';S.err='Código incorrecto. Inténtalo de nuevo.';
   if(S.fails>=3){S.snack=null;S.lockUntil=Date.now()+15000;S.err=null;render();startLock();return}
-  snack('Ese código no existe. Inténtalo de nuevo.',{err:true});render();return;
+  if(S.mode!=='login')snack('Ese código no existe. Inténtalo de nuevo.',{err:true});render();return;
  }
- if(emp.conn&&!emp.connDone){emp.connDone=true;snack('No pudimos registrar la marca. Revisa tu conexión.',{sticky:true,label:'Reintentar',act:'retry',err:true});render();return}
+ if(emp.conn&&!emp.connDone){emp.connDone=true;S.mode==='login'?snack('No pudimos iniciar sesión. Intenta de nuevo.',{sticky:true,label:'Reintentar',act:'retry'}):snack('No pudimos registrar la marca. Revisa tu conexión.',{sticky:true,label:'Reintentar',act:'retry',err:true});render();return}
  S.snack=null;S.err=null;S.fails=0;S.emp=emp;S.empCode=S.code;S.pending=null;
  const m=S.mode;
- if(m==='entrada'||m==='pedidos'){
+ if(m==='entrada'||m==='pedidos'||m==='login'){
   if(emp.onBreak&&m==='entrada'){emp.onBreak=false;S.pending='back';return success()}
-  if(emp.marked){ if(m==='pedidos')return toPick(); S.dlg={t:'already'};render();return }
+  if(emp.marked){ if(m==='pedidos'||m==='login')return toPick(); S.dlg={t:'already'};render();return }
   if(emp.early&&!emp.authorized){S.dlg={t:'early',val:'',err:null};render();return}
   emp.marked=NOW;
-  if(m==='pedidos'){toPick(true);return}
+  if(m==='pedidos'||m==='login'){toPick(m==='pedidos');return}
   return success();
  }
  if(m==='descanso')emp.onBreak=true;
@@ -1077,7 +1085,7 @@ function startLock(){
 }
 function success(){
  S.screen='success';S.count=5;S.dlg=null;render();
- timers.push(setInterval(()=>{S.count--;const c=document.getElementById('cd');if(c)c.textContent=S.count;if(S.count<=0){go('home')}},1000));
+ timers.push(setInterval(()=>{S.count--;const c=document.getElementById('cd');if(c)c.textContent=S.count;if(S.count<=0){resetCode('login')}},1000));
 }
 function toPick(justMarked){
  clearTimers();S.pick=new Set();S.screen='pick';S.dlg=null;
@@ -1134,22 +1142,22 @@ stage.addEventListener('click',e=>{
  if(a==='scrim'){ if(e.target!==el)return; if(S.dlg&&['crear','dar','unir','confirmPick'].includes(S.dlg.t)){return} return; }
  switch(a){
   case 'start':fresh();S.emp=S.employees['1234'];S.empCode='1234';S.employees['1234'].marked=NOW;toPick();break; /* mesas reiniciadas: empieza en «Elige tus mesas» */
-  case 'back':S.code='';S.err=null;go('home');break;
+  case 'back':S.code='';S.err=null;resetCode('login');break;
   case 'seg':S.mode=d.m;S.err=null;render();break;
   case 'key':if(S.code.length<4){S.code+=d.k;S.err=null;render()}break;
   case 'clear':S.code='';S.err=null;render();break;
   case 'del':S.code=S.code.slice(0,-1);S.err=null;render();break;
   case 'submit':case 'retry':if(a==='retry'){S.snack=null}submit();break;
   case 'forgot':snack('Avisamos a tu gerente. Se acercará a ayudarte.');render();break;
-  case 'done':go('home');break;
+  case 'done':resetCode('login');break;
   case 'orders':toPick();break;
-  case 'dlg-home':S.code='';go('home');break;
+  case 'dlg-home':S.code='';resetCode('login');break;
   case 'dlg-orders':toPick();break;
-  case 'dlg-early-back':S.dlg=null;S.code='';go('home');break;
+  case 'dlg-early-back':S.dlg=null;S.code='';S.err=null;render();break;
   case 'dlg-early-ok':{
    if((S.dlg.val||'')!=='9999'){S.dlg.err='Código del gerente incorrecto.';render();break}
    S.emp.authorized=true;S.emp.marked=NOW;
-   if(S.mode==='pedidos')toPick(true);else success();break}
+   if(S.mode==='pedidos'||S.mode==='login')toPick(S.mode==='pedidos');else success();break}
   /* elegir mesas */
   case 'tbl':tblTap(+d.id);break;
   case 'ab-n':S.dlg.n=Math.max(1,Math.min(99,S.dlg.n+(+d.d)));render();break;
