@@ -317,10 +317,11 @@ input{font:inherit;color:inherit}
 .tact .hd{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px;color:var(--on)}
 .tact .hd .av{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;font-size:14px;flex:none}
 .tact .hd .av svg{width:18px;height:18px}
-.tact .hd .ht{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.tact .hd .ht{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0;white-space:nowrap}
+.tact .hd>span:last-child{white-space:nowrap;flex:none}
 .tact .hd .ht b{font-weight:400}
 .tact .hd i{flex:1}
-.tact .hd .st{display:flex;align-items:center;gap:4px;height:18px;padding:2px 8px 2px 6px;border-radius:100px;background:#633b48;color:#ffd8e4;font-size:11px;line-height:14px;border:0}
+.tact .hd .st{white-space:nowrap;flex:none;display:flex;align-items:center;gap:4px;height:18px;padding:2px 8px 2px 6px;border-radius:100px;background:#633b48;color:#ffd8e4;font-size:11px;line-height:14px;border:0}
 .tact .hd .st .dot{width:6px;height:6px;border-radius:50%;background:#ffd8e4}
 .tact .hd .st.sent{background:var(--sec-cont);color:#e8def8}
 .tact .dv{height:1px;background:var(--outline-var);flex:none}
@@ -502,6 +503,7 @@ input{font:inherit;color:inherit}
 const P={
  back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
  person:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 8c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm6 4H6v-.99c.2-.72 3.3-2.01 6-2.01s5.8 1.29 6 2v1z",
+ card:"M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z",
  group:"M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
  radio:"M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z",
  bowl:"M3 12h18c0 4.97-4.03 9-9 9s-9-4.03-9-9zM8 3h1.5v5H8zM11.25 3h1.5v5h-1.5zM14.5 3H16v5h-1.5z",
@@ -854,7 +856,9 @@ function ticketHTML(o){
  const tot=orderTotal(o);
  const rows=o.seats.map((s,i)=>{
   const n=seatItems(s);
-  if(i!==o.cur)return `<button class="tl ${n?'has':'e0'}" data-act="seat" data-i="${i}"><span class="av">${i?i:ic('group',16)}</span><span>${i?'Asiento '+i:'Todos'}</span><i></i>${n?`<small>${n} ${n===1?'ítem':'ítems'}</small><span>${money(seatTotal(s))}</span>`:'<small>Sin productos</small>'}</button>`;
+  /* «Todos» colapsado resume toda la mesa (Figma): ítems y total de todos los asientos */
+  const nn=i?n:o.seats.reduce((a,x)=>a+seatItems(x),0),tt=i?seatTotal(s):tot;
+  if(i!==o.cur)return `<button class="tl ${nn?'has':'e0'}" data-act="seat" data-i="${i}"><span class="av">${i?i:ic('group',16)}</span><span>${i?'Asiento '+i:'Todos'}</span><i></i>${nn?`<small>${nn} ${nn===1?'ítem':'ítems'}</small><span>${money(tt)}</span>`:'<small>Sin productos</small>'}</button>`;
   const line=(x,k)=>{
    const act=S.swp&&S.swp.i===i&&S.swp.k===k;
    const row=x.void?`<button class="li void${x.fresh?' fresh':''}" data-act="line" data-i="${i}" data-k="${k}"><span>${x.name}<em>ANULADO</em></span><span>S/-${rawTotal(x).toFixed(2).replace(/^-/,'')}</span></button>`
@@ -869,7 +873,7 @@ function ticketHTML(o){
  }).join('');
  return `<div class="tk"><div class="th">Ticket<span>Chk 2304</span></div><div class="tlist">${rows}</div>
   <div class="tot"><span>Total · IGV incl.</span><b>${money(tot)}</b></div>
-  <div class="tacts"><button class="snd${tot?' ico':''}" data-act="send" aria-label="Enviar" ${unsentCount(o)?'':'disabled'}>${ic('send',24)}${tot?'':'Enviar'}</button><button class="pay" data-act="pay" ${tot?'':'disabled'}>Pagar</button></div></div>`;
+  <div class="tacts"><button class="snd${tot?' ico':''}" data-act="send" aria-label="Enviar" ${unsentCount(o)?'':'disabled'}>${ic('send',24)}${tot?'':'Enviar'}</button><button class="pay" data-act="pay" ${tot?'':'disabled'}>${ic('card',24)}Pagar</button></div></div>`;
 }
 function smenuHTML(o){const i=S.smenu.i,has=o.seats[i]&&seatItems(o.seats[i])>0;
  return `<div class="smscr" data-act="smenu-close"></div><div class="smenu" style="left:${S.smenu.x}px;top:${S.smenu.y}px">${has?`<div class="smi off">${ic('remove',18)}Quitar asiento ${i}</div><div class="smi hint">Tiene productos</div>`:`<button class="smi" data-act="seat-del" data-i="${i}">${ic('remove',18)}Quitar asiento ${i}</button>`}</div>`}
