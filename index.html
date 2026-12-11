@@ -664,7 +664,8 @@ function tblClass(id,ctx){
  }else{
   // fuera de «Todo el salón» las mesas dimmed se pintan con el color de ocupada
   const st=(ctx==='all')?t.status:(t.status==='bill'?'occ':t.status);
-  c.push('t-'+st);
+  const unopened=mine&&(st==='res'||(st==='free'&&!t.opened));
+  c.push(unopened?'t-res':'t-'+st);
   if(mine)c.push('t-mine');
   if(ctx==='mine'){ if(!mine){c.push('t-dim');dis=true} }
   if(ctx==='all'){ if(S.sel===id)c.push('t-cur') }
@@ -1177,7 +1178,7 @@ stage.addEventListener('click',e=>{
   case 'tbl':tblTap(+d.id);break;
   case 'ab-n':S.dlg.n=Math.max(1,Math.min(99,S.dlg.n+(+d.d)));render();break;
   case 'ab-cancel':S.dlg=null;render();break;
-  case 'ab-ok':{const id=S.dlg.id,n=S.dlg.n,t=S.tables[id];t.status='occ';t.pers=n;t.total=0;S.dlg=null;openOrder('Mesa '+id,n);break}
+  case 'ab-ok':{const id=S.dlg.id,n=S.dlg.n,t=S.tables[id];t.status='free';t.opened=true;t.pers=n;t.total=0;S.dlg=null;openOrder('Mesa '+id,n);break}
   case 'pick-remove':S.pick.delete(+d.id);render();break;
   case 'pick-skip':enterMap();snack('Turno iniciado sin mesas asignadas');render();break;
   case 'pick-start':S.dlg={t:'confirmPick'};render();break;
@@ -1353,7 +1354,7 @@ function tblTap(id){
  if(S.mapMode==='dar'){S.giveSel.has(id)?S.giveSel.delete(id):S.giveSel.add(id);render();return}
  if(S.mapMode==='unir'){S.joinSel.has(id)?S.joinSel.delete(id):S.joinSel.add(id);render();return}
  const t=S.tables[id];
- if(t.owner==='me'&&t.status==='res'&&!t.join){S.dlg={t:'abrir',id,n:4};render();return}
+ if(t.owner==='me'&&(t.status==='res'||(t.status==='free'&&!t.opened))&&!t.join){S.dlg={t:'abrir',id,n:4};render();return}
  if(t.owner==='me'){
   let name='Mesa '+id,pers=t.pers||4;
   if(t.join){const g=IDS.filter(x=>S.tables[x].join===t.join);name='Mesas '+list(g);}
