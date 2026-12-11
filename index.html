@@ -1129,7 +1129,7 @@ function startMapNow(quiet){ // sin login: entra directo al mapa con las mesas a
 let lpT=null,lpFired=false,lpXY=null;
 const lpCancel=()=>{clearTimeout(lpT);lpT=null};
 stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.prod');if(!c||c.classList.contains('out')||S.dlg)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();lpT=setTimeout(()=>{lpT=null;lpFired=true;S.dlg={t:'photo',name:c.dataset.n};render()},1000)});
-stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.seat:not(.add)');if(!c||S.dlg||S.screen!=='order')return;const o=ord(),i=+c.dataset.i;if(i<1||i!==o.seats.length-1)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();
+stage.addEventListener('pointerdown',e=>{const c=e.target.closest('.seat:not(.add)');if(!c||S.dlg||S.screen!=='order')return;const o=ord(),i=+c.dataset.i;if(i<1)return;lpFired=false;lpXY=[e.clientX,e.clientY];lpCancel();
  lpT=setTimeout(()=>{lpT=null;lpFired=true;const r=c.getBoundingClientRect(),sr=stage.getBoundingClientRect(),k=swScale();S.smenu={i,x:Math.round((r.left-sr.left)/k),y:Math.round((r.bottom-sr.top)/k+4)};render()},700)});
 stage.addEventListener('pointerup',lpCancel);stage.addEventListener('pointercancel',lpCancel);stage.addEventListener('pointerleave',lpCancel);
 stage.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)lpCancel()});
@@ -1153,7 +1153,7 @@ const swEnd=e=>{
  requestAnimationFrame(()=>{li.style.transform='';r.classList.toggle('rv',open);S.swp=open?{i:+r.dataset.i,k:+r.dataset.k}:null});
 };
 stage.addEventListener('pointerup',swEnd);stage.addEventListener('pointercancel',swEnd);
-stage.addEventListener('contextmenu',e=>{if(e.target.closest('.prod'))e.preventDefault()});
+stage.addEventListener('contextmenu',e=>{if(e.target.closest('.prod,.seat'))e.preventDefault()});
 stage.addEventListener('click',e=>{
  if(swiped){swiped=false;return}
  if(lpFired){lpFired=false;if(!e.target.closest('[data-act="photo-close"],.smenu,.smscr'))return}
@@ -1227,10 +1227,12 @@ stage.addEventListener('click',e=>{
   case 'seat':ord().cur=+d.i;render();break;
   case 'smenu-close':S.smenu=null;render();break;
   case 'seat-del':{const m=S.order,o=ord(),n=+d.i;S.smenu=null;
-   if(n!==o.seats.length-1||n<1||o.seats[n].items.length){render();break}
-   const prev=o.cur;o.seats.pop();m.pers--;bumpPers(m.name,-1);o.cur=Math.min(o.cur,o.seats.length-1);
+   if(n<1||n>=o.seats.length||o.seats[n].items.length){render();break}
+   /* se quita ese asiento y los siguientes se renumeran solos */
+   const prev=o.cur,len=o.seats.length,gone=o.seats.splice(n,1)[0];m.pers--;bumpPers(m.name,-1);
+   o.cur=prev>n?prev-1:Math.min(prev,o.seats.length-1);
    snack(`Asiento ${n} quitado`,{label:'Deshacer',act:'undo-simple',ms:6000});
-   S.undo=()=>{if(o.seats.length===n){o.seats.push({items:[]});m.pers++;bumpPers(m.name,1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
+   S.undo=()=>{if(o.seats.length===len-1){o.seats.splice(n,0,gone);m.pers++;bumpPers(m.name,1);o.cur=Math.min(prev,o.seats.length-1)}S.snack=null};
    render();break}
   case 'seat-add':{
    const m=S.order,o=ord(),prev=o.cur;
