@@ -332,13 +332,13 @@ input{font:inherit;color:inherit}
 .tact .mod.neg{color:#f2b8b5}
 .tact .sec{padding:8px 0 2px;font-size:12px;font-weight:500;color:var(--on-var)}
 .lw{position:relative;overflow:hidden;touch-action:pan-y;user-select:none}
-.lw .li{transition:transform .22s cubic-bezier(.2,0,0,1)}
-.lw.rv .li{transform:translateX(-84px)}
-.lw.drag .li{transition:none}
-.lw .rowact{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:28px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:500;background:#f2b8b5;color:#601410;opacity:0;pointer-events:none;transition:opacity .18s}
+.lw .lc{transition:transform .22s cubic-bezier(.2,0,0,1)}
+.lw.rv .lc{transform:translateX(-84px)}
+.lw.drag .lc{transition:none}
+.lw .rowact{position:absolute;right:4px;top:2px;bottom:2px;width:76px;padding:0;border-radius:12px;font-size:12px;font-weight:500;background:#f2b8b5;color:#601410;opacity:0;pointer-events:none;transition:opacity .18s}
 .lw.rv .rowact{opacity:1;pointer-events:auto}
 .lw.out{transition:max-height .2s .14s ease,opacity .2s .1s;max-height:0!important;opacity:0}
-.lw.out .li{transform:translateX(-110%);transition:transform .24s cubic-bezier(.4,0,1,1)}
+.lw.out .lc{transform:translateX(-110%);transition:transform .24s cubic-bezier(.4,0,1,1)}
 @keyframes vback{from{transform:translateX(-84px)}to{transform:none}}
 .tact .li.void.fresh{animation:vback .3s cubic-bezier(.2,0,0,1)}
 .lw .rowact.anu{background:#8c1d18;color:#f9dedc}
@@ -878,8 +878,9 @@ function ticketHTML(o){
   const line=(x,k)=>{
    const act=S.swp&&S.swp.i===i&&S.swp.k===k;
    const row=x.void?`<button class="li void${x.fresh?' fresh':''}" data-act="line" data-i="${i}" data-k="${k}"><span>${x.name}<em>ANULADO</em></span><span>S/-${rawTotal(x).toFixed(2).replace(/^-/,'')}</span></button>`
-    :`<div class="lw ${act?'rv':''}" data-i="${i}" data-k="${k}"><button class="li" data-act="line" data-i="${i}" data-k="${k}"><span>${(x.qty>1||x.three)?x.qty+'× ':''}${x.name}</span><span>${money(itemTotal(x))}</span></button><button class="rowact ${x.sent?'anu':''}" data-act="${x.sent?'row-void':'row-quit'}" data-i="${i}" data-k="${k}" tabindex="-1">${x.sent?'Anular':'Quitar'}</button></div>`;
-   return row+(x.sub?`<div class="mod">${x.sub}</div>`:'')+(x.mods||[]).map(md=>`<div class="mod ${/^SIN |^(86|85) |( 86| 85|DON'T MAKE)$/.test(md)?'neg':''}">${md}</div>`).join('');
+    :`<div class="lw ${act?'rv':''}" data-i="${i}" data-k="${k}"><div class="lc"><button class="li" data-act="line" data-i="${i}" data-k="${k}"><span>${(x.qty>1||x.three)?x.qty+'× ':''}${x.name}</span><span>${money(itemTotal(x))}</span></button>@@MODS@@</div><button class="rowact ${x.sent?'anu':''}" data-act="${x.sent?'row-void':'row-quit'}" data-i="${i}" data-k="${k}" tabindex="-1">${x.sent?'Anular':'Quitar'}</button></div>`;
+   const mh=(x.sub?`<div class="mod">${x.sub}</div>`:'')+(x.mods||[]).map(md=>`<div class="mod ${/^SIN |^(86|85) |( 86| 85|DON'T MAKE)$/.test(md)?'neg':''}">${md}</div>`).join('');
+   return x.void?row+mh:row.replace('@@MODS@@',mh);
   };
   const idx=s.items.map((x,k)=>k),sentK=idx.filter(k=>s.items[k].sent),newK=idx.filter(k=>!s.items[k].sent);
   const mins=sentK.length?Math.max(1,Math.round((Date.now()-Math.max(...sentK.map(k=>s.items[k].sentAt||0)))/60000)):0;
@@ -1142,11 +1143,11 @@ stage.addEventListener('pointerdown',e=>{const r=e.target.closest('.lw');swRow=r
 stage.addEventListener('pointermove',e=>{
  if(!swRow||!swX0)return;const dx=(e.clientX-swX0[0])/swScale(),dy=(e.clientY-swX0[1])/swScale();
  if(!swDrag){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.5){swDrag=true;swRow.classList.add('drag')}else return}
- const li=swRow.querySelector('.li');li.style.transform=`translateX(${Math.max(-110,Math.min(0,swBase+dx))}px)`;
+ const li=swRow.querySelector('.lc');li.style.transform=`translateX(${Math.max(-110,Math.min(0,swBase+dx))}px)`;
 });
 const swEnd=e=>{
  if(!swRow||!swX0)return;const r=swRow,drag=swDrag;swRow=null;swDrag=false;if(!drag)return;
- const dx=(e.clientX-swX0[0])/swScale(),pos=swBase+dx,li=r.querySelector('.li');
+ const dx=(e.clientX-swX0[0])/swScale(),pos=swBase+dx,li=r.querySelector('.lc');
  swiped=true;setTimeout(()=>{swiped=false},350);
  r.classList.remove('drag');
  const open=pos<-42;
