@@ -426,6 +426,17 @@ input{font:inherit;color:inherit}
 .pms-cont.dense .oc.on{border-radius:16px}
 /* Modificadores: la barra de pre-modificadores queda fija y solo las abreviaturas se desplazan */
 .pms-cont.mods{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.pt-in{display:flex;gap:8px;align-items:flex-start}
+.pt-f{flex:1;position:relative;min-width:0}
+.pt-f input{width:100%;height:56px;border:2px solid var(--pri);border-radius:4px;background:transparent;color:var(--on);font:inherit;font-size:16px;padding:0 48px 0 16px;outline:0}
+.pt-f input::placeholder{color:var(--on-var)}
+.pt-f label{position:absolute;left:12px;top:-8px;padding:0 4px;background:var(--surf);font-size:12px;line-height:16px;color:var(--pri)}
+.pt-f .pt-x{position:absolute;right:12px;top:16px;width:24px;height:24px;display:grid;place-items:center;color:var(--on-var)}
+.pt-f input:placeholder-shown~.pt-x{display:none}
+.pt-add{width:56px;height:56px;border-radius:16px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.pms-cont.mods>.pt-in,.pms-cont.mods>.pt-help,.pms-cont.mods>.pco{flex:none}
+.pt-help{font-size:12px;line-height:16px;color:var(--on-var);margin:8px 16px 12px;letter-spacing:.2px}
+
 .pms-cont.mods>.pm-pre,.pms-cont.mods>.step{flex:none}
 .pm-scroll{flex:1;min-height:0;overflow:auto;padding-bottom:16px;overscroll-behavior:contain}
 .scrim.pmscr .pm-tab{height:40px;width:auto;padding:0 20px;border-radius:20px}
@@ -513,6 +524,7 @@ const P={
  close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
  search:"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
  add:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+ cancel:"M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z",
  remove:"M19 13H5v-2h14v2z",
  menu:"M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
  clock:"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z",
@@ -822,7 +834,7 @@ const ABR=[['RICE','Arroz'],['GUAC','Guacamole'],['BLACK BEANS','Frijoles negros
 /* postres: abreviaturas propias (Molten Cake y Paradise Pie) */
 const ABRD=[['ICE CRM','Helado de vainilla'],['CHOC','Salsa de chocolate'],['WHIP','Crema chantilly'],['NUTS','Nueces'],['STRAW SC','Salsa de fresa'],['CARAMEL','Caramelo'],['CHERRY','Cereza'],['CANELA','Canela']];
 ['Molten Chocolate Cake','Paradise Pie'].forEach(n=>PROD[n].abr=ABRD);
-const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort(),Object.keys(d.dm||{}).sort()]);
+const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort(),Object.keys(d.dm||{}).sort(),d.codes||[]]);
 const pmPrice=d=>d.price+Object.values(d.sw||{}).reduce((a,n)=>a+swX(n),0);
 const money=n=>'S/ '+Number(n).toFixed(2);
 function newOrder(n){return {seats:Array.from({length:n+1},()=>({items:[]})),cur:Math.min(1,n),cat:'Promos',tab:'Alim'}}
@@ -849,7 +861,7 @@ function addItem(o,si,it){
 /* producto sin personalización: abre solo la sección Modificadores (formato «ADD ICE CRM» = prefijo + ingrediente) */
 function openNoPers(it,si,idx){
  const c=it.custom||{sel:{},mm:{},sw:{},dm:{}};
- S.dlg={t:'prod',mode:'edit',name:it.base,price:it.price,sel:{},mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{},swm:null,pre:null,sec:'mods',qty:it.qty,si,idx};
+ S.dlg={t:'prod',mode:'edit',name:it.base,price:it.price,sel:{},codes:[...(c.codes||[])],mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{},swm:null,pre:null,sec:'mods',qty:it.qty,si,idx};
  S.dlg.orig=pmKey(S.dlg);render();
 }
 function ticketHTML(o){
@@ -1002,9 +1014,7 @@ function dlgHTML(){
   const qn=d.mode==='qty'?`<div class="step" style="margin:0 0 16px;height:56px"><span>Unidades con modificador</span><div class="c"><button class="sb" data-act="tm-n" data-d="-1" ${d.n<=1?'disabled':''} aria-label="Menos">${ic('remove',20)}</button><b>${d.n}</b><button class="sb f" data-act="tm-n" data-d="1" ${d.n>=d.max?'disabled':''} aria-label="Más">${ic('add',20)}</button></div></div>`:'';
   const cont=d.sec==='pers'
    ?`<div class="help" style="margin:0">Este producto no tiene personalización.</div>`
-   :`${qn}<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
-    <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
-    <div class="pm-abr">${ABR.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
+   :`${qn}${codeFld(d,codeChips(d))}`;
   b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${sub}</small></div></div>
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${d.sec==='mods'?'mods':''}">${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="tm-ok">Agregar</button></div></div>`}
@@ -1018,10 +1028,7 @@ function dlgHTML(){
   const swm=d.swm?`<div class="swm"><div class="sq">${ic('search')}<input id="swq" placeholder="Buscar side" autocomplete="off"></div><div class="sl">${SWAP.map(([n,x])=>`<button class="so ${sw[d.swm]===n?'on':''}" data-act="pm-swpick" data-v="${n}" data-f="${n.toLowerCase()}"><i></i>${n}${x?`<small>+ ${money(x)}</small>`:''}</button>`).join('')}</div></div>`:'';
   const cont=d.sec==='pers'
    ?gs.map(g=>`<div class="pm-g"><div class="gl ${d.err&&!d.sel[g.id]?'er':''}">${g.l}${tg(d.sel[g.id])}${d.err&&!d.sel[g.id]?'<span class="em">Elige una opción</span>':''}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
-   :P0.dm?`<div class="gl" style="margin:0 0 12px">Modificadores de bebidas</div><div class="pm-scroll" style="margin-top:0"><div class="dmg">${DM.map(([a,n])=>`<button class="dm ${d.dm&&d.dm[a]?'on':''}" data-act="pm-dm" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`
-   :`<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
-    <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
-    <div class="pm-abr">${ABRL.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
+   :codeFld(d,codeChips(d));
   const dense=gs.some(g=>g.swap);
   b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${nop?' · sin personalización':''}${P0.sub?' · '+P0.sub:''}</small></div></div>
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${nop?'':tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${cont}</div></div>
@@ -1031,6 +1038,9 @@ function dlgHTML(){
 }
 const snackHTML=()=>S.snack?`<div class="snack ${S.snack.err?'err':''}"><span>${S.snack.text}</span>${S.snack.label?`<button data-act="${S.snack.act}">${S.snack.label}</button>`:''}</div>`:'';
 
+const codeFld=(d,chips)=>`<div class="pt-in"><div class="pt-f"><label for="cin">Códigos de modificadores</label><input id="cin" placeholder="Ej.: O 86, GUAC ADD" autocomplete="off" value="${(d.cin||'').replace(/"/g,'&quot;')}"><button class="pt-x" data-act="pm-cclr" aria-label="Borrar">${ic('cancel',24)}</button></div><button class="pt-add" data-act="pm-cadd" aria-label="Agregar código">${ic('add',24)}</button></div><div class="pt-help">Escribe abreviatura + modificador y toca + para agregarlo</div>${chips?`<div class="pco" style="margin:0 0 12px">${chips}</div>`:''}`;
+const codeChips=d=>[...(d.codes||[]).map((c,i)=>`<button class="fc" data-act="pm-crm" data-t="c" data-i="${i}">${c}${ic('close',18)}</button>`),...Object.entries(d.mm||{}).map(([a,v])=>`<button class="fc" data-act="pm-crm" data-t="m" data-i="${a}">${a} ${v}${ic('close',18)}</button>`),...Object.keys(d.dm||{}).map(a=>`<button class="fc" data-act="pm-crm" data-t="d" data-i="${a}">${a}${ic('close',18)}</button>`)].join('');
+
 /* ================= render ================= */
 function render(){
  const sc={home:homeHTML,code:codeHTML,success:okHTML,pick:pickHTML,map:mapHTML,order:orderHTML,three:threeHTML}[S.screen]();
@@ -1039,6 +1049,7 @@ function render(){
  if(hadDlg){const x=stage.querySelector('.scrim');if(x)x.classList.add('na')}
  if(hadSnack){const x=stage.querySelector('.snack');if(x)x.classList.add('na')}
  const q=document.getElementById('q'); if(q)q.addEventListener('input',()=>{const v=q.value.trim();document.querySelectorAll('#grid .tbl').forEach(b=>{b.style.display=(!v||b.dataset.id.includes(v))?'':'none'})});
+ const cin=document.getElementById('cin');if(cin){cin.addEventListener('input',()=>{S.dlg.cin=cin.value});cin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=cin.value.trim().toUpperCase().replace(/\s+/g,' ');if(v){(S.dlg.codes=S.dlg.codes||[]).push(v);S.dlg.cin='';render();const n=document.getElementById('cin');if(n)n.focus()}}})}
  const mg=document.getElementById('mgr'); if(mg){mg.addEventListener('input',()=>{S.dlg.val=mg.value});setTimeout(()=>mg.focus(),0)}
  document.querySelectorAll('.qin').forEach(inp=>{
   inp.addEventListener('focus',()=>inp.select());
@@ -1245,7 +1256,7 @@ stage.addEventListener('click',e=>{
    if(it&&(it.sent||it.void))break;
    if(it&&it.th){openThreeEdit(it,+d.i,+d.k);break}
    if(it&&!it.three&&PROD[it.base]&&!PROD[it.base].groups&&!PROD[it.base].three){openNoPers(it,+d.i,+d.k);break}
-   if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
+   if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},codes:[...(c.codes||[])],mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
    break}
   case 'pm-opt':S.dlg.sel[d.g]=d.v;delete S.dlg.sw[d.g];S.dlg.swm=null;render();break;
   case 'pm-swap':S.dlg.swm=S.dlg.swm===d.g?null:d.g;render();break;
@@ -1253,6 +1264,9 @@ stage.addEventListener('click',e=>{
   case 'photo-close':S.dlg=null;render();break;
   case 'pm-sec':S.dlg.sec=d.v;render();break;
   case 'pm-dm':{const x=S.dlg;x.dm=x.dm||{};if(x.dm[d.v])delete x.dm[d.v];else x.dm[d.v]=1;render();break}
+  case 'pm-cadd':{const x=S.dlg,v=(x.cin||'').trim().toUpperCase().replace(/\s+/g,' ');if(v){(x.codes=x.codes||[]).push(v);x.cin=''}render();setTimeout(()=>{const i=document.getElementById('cin');if(i)i.focus()},0);break}
+  case 'pm-cclr':S.dlg.cin='';render();setTimeout(()=>{const i=document.getElementById('cin');if(i)i.focus()},0);break;
+  case 'pm-crm':{const x=S.dlg;if(d.t==='c')x.codes.splice(+d.i,1);else if(d.t==='m')delete x.mm[d.i];else delete x.dm[d.i];render();break}
   case 'pm-pre':S.dlg.pre=S.dlg.pre===d.v?null:d.v;render();break;
   case 'pm-abr':{const x=S.dlg;if(x.pre){x.mm[d.v]=x.pre;x.pre=null}else if(x.mm[d.v])delete x.mm[d.v];render();break}
   case 'pm-close':S.dlg=null;render();break;
@@ -1260,8 +1274,8 @@ stage.addEventListener('click',e=>{
    const x=S.dlg,o=ord(),gs=PROD[x.name].groups||[];
    if(!gs.every(g=>x.sel[g.id])){x.err=true;render();break}
    if(x.mode==='edit'&&pmKey(x)===x.orig){S.dlg=null;render();break}
-   const P=PROD[x.name],mods=(P.defMod?[P.defMod]:[]).concat(gs.map(g=>(g.pfx||'')+x.sel[g.id]),P.dm?DM.map(a=>a[0]).filter(n=>x.dm&&x.dm[n]):Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a));
-   const custom={sel:{...x.sel},mm:{...x.mm},dm:{...(x.dm||{})},sw:{...x.sw}},price=pmPrice(x);
+   const P=PROD[x.name],mods=(P.defMod?[P.defMod]:[]).concat(gs.map(g=>(g.pfx||'')+x.sel[g.id]),(P.dm?DM.map(a=>a[0]).filter(n=>x.dm&&x.dm[n]):[]).concat(Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a),x.codes||[]));
+   const custom={codes:[...(x.codes||[])],sel:{...x.sel},mm:{...x.mm},dm:{...(x.dm||{})},sw:{...x.sw}},price=pmPrice(x);
    if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
    else addItem(o,x.si,{base:x.name,name:x.name,price,qty:x.qty,mods,custom});
    S.dlg=null;render();break}
@@ -1274,13 +1288,11 @@ stage.addEventListener('click',e=>{
    const th=S.th,g=d.g;let name,mods,n=0,max=0,seat=th.mode==='seat'?th.seat:th.sel;
    if(th.mode!=='qty'){const sd=th.seats[th.sel-1];name=sd[g];if(!name)break;mods=sd.m[g]}
    else{name=d.n;max=th.q[g][name]||0;if(!max)break;const ex=th.qm[g][name];mods=ex?ex.mods:[];n=ex?Math.min(ex.n,max):max}
-   const mm={};let pre=null;
-   mods.forEach(x=>{const ab=ABR.find(([a])=>x.startsWith(a+' '));if(ab)mm[ab[0]]=x.slice(ab[0].length+1);else if(PREMOD.includes(x))pre=x});
-   S.dlg={t:'tmod',mode:th.mode,g,name,mm,pre,sec:'mods',seat,si:th.sel-1,n,max};render();break}
+   S.dlg={t:'tmod',mode:th.mode,g,name,mm:{},codes:[...mods],pre:null,sec:'mods',seat,si:th.sel-1,n,max};render();break}
   case 'tm-n':{const x=S.dlg;x.n=Math.max(1,Math.min(x.max,x.n+(+d.d)));render();break}
   case 'tm-ok':{
    const x=S.dlg,th=S.th;
-   const mods=[...Object.entries(x.mm).map(([a,v])=>a+' '+v),...(x.pre?[x.pre]:[])];
+   const mods=[...(x.codes||[]),...Object.entries(x.mm).map(([a,v])=>a+' '+v)];
    if(x.mode!=='qty')th.seats[x.si].m[x.g]=mods;
    else if(mods.length)th.qm[x.g][x.name]={n:Math.min(x.n,x.max),mods};else delete th.qm[x.g][x.name];
    S.dlg=null;render();break}
